@@ -2537,7 +2537,23 @@ exports[`codegen #formats check we can convert all formats from namespace versio
             "pattern": "(\\\\d{3}-\\\\d{2}-\\\\d{4})+"
           },
           "additionalProperties": {
-            "$ref": "#/definitions/org.acme.hr@1.0.0.Employee"
+            "anyOf": [
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.Employee"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.Manager"
+              }
+            ]
+          },
+          "$decorators": {
+            "category": [
+              {
+                "type": "Identifier",
+                "name": "GeneralCategory",
+                "array": false
+              }
+            ]
           }
         },
         "employeeTShirtSizes": {
@@ -2560,7 +2576,41 @@ exports[`codegen #formats check we can convert all formats from namespace versio
             "type": "string"
           },
           "additionalProperties": {
-            "$ref": "#/definitions/concerto@1.0.0.Concept"
+            "anyOf": [
+              {
+                "$ref": "#/definitions/concerto@1.0.0.Concept"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.Category"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.GeneralCategory"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.State"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.TShirtSizeType"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.Address"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.Level"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.Info"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.Company"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.Department"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.LaptopMake"
+              }
+            ]
           }
         },
         "employeeSocialSecurityNumbers": {
@@ -4425,7 +4475,23 @@ exports[`codegen #formats check we can convert all formats from namespace versio
               "pattern": "(\\\\d{3}-\\\\d{2}-\\\\d{4})+"
             },
             "additionalProperties": {
-              "$ref": "#/components/schemas/org.acme.hr@1.0.0.Employee"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Employee"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Manager"
+                }
+              ]
+            },
+            "$decorators": {
+              "category": [
+                {
+                  "type": "Identifier",
+                  "name": "GeneralCategory",
+                  "array": false
+                }
+              ]
             }
           },
           "employeeTShirtSizes": {
@@ -4448,7 +4514,41 @@ exports[`codegen #formats check we can convert all formats from namespace versio
               "type": "string"
             },
             "additionalProperties": {
-              "$ref": "#/components/schemas/concerto@1.0.0.Concept"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/concerto@1.0.0.Concept"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.Category"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.GeneralCategory"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.State"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.TShirtSizeType"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.Address"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.Level"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Info"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Company"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Department"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.LaptopMake"
+                }
+              ]
             }
           },
           "employeeSocialSecurityNumbers": {

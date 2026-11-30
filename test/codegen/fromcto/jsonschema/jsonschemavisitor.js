@@ -566,6 +566,84 @@ concept Foo {
             expect(openApiStyle.properties.people.additionalProperties.$ref).equal('#/components/schemas/other@1.0.0.Person');
         });
 
+        it('should accept subtypes of a map value type', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+namespace test@1.0.0
+
+concept Person {
+  o String name
+}
+
+concept Manager extends Person {
+  o String team
+}
+
+concept Thing {
+  o String id
+}
+
+map Staff {
+  o String
+  o Person
+}
+
+concept Foo {
+  o Staff staff
+}
+`);
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, { rootType: 'test@1.0.0.Foo'});
+            expect(schema.properties.staff.additionalProperties).to.deep.equal({
+                anyOf: [
+                    { $ref: '#/definitions/test@1.0.0.Person' },
+                    { $ref: '#/definitions/test@1.0.0.Manager' },
+                ]
+            });
+
+            const validate = new Ajv({ strict: true }).compile(schema);
+            const foo = staff => ({ $class: 'test@1.0.0.Foo', staff });
+            validate(foo({ a: { $class: 'test@1.0.0.Person', name: 'Alice' } })).should.equal(true);
+            validate(foo({ b: { $class: 'test@1.0.0.Manager', name: 'Bob', team: 'HR' } })).should.equal(true);
+            validate(foo({ c: { $class: 'test@1.0.0.Thing', id: 'x' } })).should.equal(false);
+        });
+
+        it('should generate an array of map schemas for an array of maps', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+namespace test@1.0.0
+
+map Dictionary {
+  o String
+  o String
+}
+
+concept Foo {
+  o Dictionary[] dicts
+  o Dictionary[] bounded size=[1,2] optional
+}
+`);
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, { rootType: 'test@1.0.0.Foo'});
+            expect(schema.properties.dicts.type).equal('array');
+            expect(schema.properties.dicts.items.title).equal('Dictionary');
+            expect(schema.properties.dicts.items.type).equal('object');
+
+            // The size validator bounds the array, not the properties of each map.
+            expect(schema.properties.bounded.minItems).equal(1);
+            expect(schema.properties.bounded.maxItems).equal(2);
+            expect(schema.properties.bounded.items).to.not.have.property('minProperties');
+            expect(schema.properties.bounded.items).to.not.have.property('maxProperties');
+
+            const validate = new Ajv({ strict: true }).compile(schema);
+            const foo = x => ({ $class: 'test@1.0.0.Foo', dicts: [], ...x });
+            validate(foo({ dicts: [{ a: '1' }, { b: '2' }] })).should.equal(true);
+            validate(foo({ dicts: [{ a: 1 }] })).should.equal(false);
+            validate(foo({ dicts: { a: '1' } })).should.equal(false);
+            validate(foo({ bounded: [] })).should.equal(false);
+            validate(foo({ bounded: [{}, {}, {}] })).should.equal(false);
+        });
+
         it('should use min max length for string fields when length validator is configured', () => {
             const modelManager = new ModelManager();
             modelManager.addCTOModel(fs.readFileSync(path.resolve(__dirname, '../data/model/stringlength.cto'), 'utf8'), 'stringlength.cto');
