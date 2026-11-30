@@ -450,7 +450,7 @@ protocol MyProtocol {
    record Address {
       string street;
       string city;
-      union { null, State } state;
+      union { null, org.acme.hr.base.State } state;
       string zipCode;
       string country;
    }
@@ -475,7 +475,7 @@ protocol MyProtocol {
    
    record pii {
       boolean isPii;
-      Category category;
+      org.acme.hr.base.Category category;
    }
 
    record Info {
@@ -484,11 +484,11 @@ protocol MyProtocol {
 
    record Company {
       string name;
-      Address headquarters;
+      org.acme.hr.base.Address headquarters;
       map<string> companyProperties;
-      map<Employee> employeeDirectory;
-      map<TShirtSizeType> employeeTShirtSizes;
-      map<Concept> employeeProfiles;
+      map<org.acme.hr.Employee> employeeDirectory;
+      map<org.acme.hr.base.TShirtSizeType> employeeTShirtSizes;
+      map<concerto.Concept> employeeProfiles;
       map<string> employeeSocialSecurityNumbers;
    }
 
@@ -511,7 +511,7 @@ protocol MyProtocol {
    }
 
    record Laptop {
-      LaptopMake make;
+      org.acme.hr.LaptopMake make;
       string serialNumber;
    }
 
@@ -520,7 +520,7 @@ protocol MyProtocol {
       string firstName;
       string lastName;
       union { null, string } middleNames;
-      Address homeAddress;
+      org.acme.hr.base.Address homeAddress;
       string ssn;
       double height;
       @logicalType("timestamp-micros")
@@ -533,15 +533,15 @@ protocol MyProtocol {
       long salary;
       int numDependents;
       boolean retired;
-      Department department;
-      Address officeAddress;
-      array<Equipment> companyAssets;
+      org.acme.hr.Department department;
+      org.acme.hr.base.Address officeAddress;
+      array<org.acme.hr.Equipment> companyAssets;
       union { null, string } manager;
       string email;
       string firstName;
       string lastName;
       union { null, string } middleNames;
-      Address homeAddress;
+      org.acme.hr.base.Address homeAddress;
       string ssn;
       double height;
       @logicalType("timestamp-micros")
@@ -550,13 +550,13 @@ protocol MyProtocol {
    }
 
    record Contractor {
-      Company company;
+      org.acme.hr.Company company;
       union { null, string } manager;
       string email;
       string firstName;
       string lastName;
       union { null, string } middleNames;
-      Address homeAddress;
+      org.acme.hr.base.Address homeAddress;
       string ssn;
       double height;
       @logicalType("timestamp-micros")
@@ -570,15 +570,15 @@ protocol MyProtocol {
       long salary;
       int numDependents;
       boolean retired;
-      Department department;
-      Address officeAddress;
-      array<Equipment> companyAssets;
+      org.acme.hr.Department department;
+      org.acme.hr.base.Address officeAddress;
+      array<org.acme.hr.Equipment> companyAssets;
       union { null, string } manager;
       string email;
       string firstName;
       string lastName;
       union { null, string } middleNames;
-      Address homeAddress;
+      org.acme.hr.base.Address homeAddress;
       string ssn;
       double height;
       @logicalType("timestamp-micros")
@@ -599,7 +599,7 @@ protocol MyProtocol {
 
    record ChangeOfAddress {
       string Person;
-      Address newAddress;
+      org.acme.hr.base.Address newAddress;
       @logicalType("timestamp-micros")
       long _timestamp;
    }
@@ -1059,11 +1059,11 @@ type Company struct {
    concerto_1_0_0.Concept
    Name string \`json:"name"\`
    Headquarters Address \`json:"headquarters"\`
-   companyProperties := make(map[string]string) \`json:"companyProperties"\`
-   employeeDirectory := make(map[string]Employee) \`json:"employeeDirectory"\`
-   employeeTShirtSizes := make(map[string]TShirtSizeType) \`json:"employeeTShirtSizes"\`
-   employeeProfiles := make(map[string]Concept) \`json:"employeeProfiles"\`
-   employeeSocialSecurityNumbers := make(map[string]string) \`json:"employeeSocialSecurityNumbers"\`
+   CompanyProperties map[string]string \`json:"companyProperties"\`
+   EmployeeDirectory map[string]Employee \`json:"employeeDirectory"\`
+   EmployeeTShirtSizes map[string]TShirtSizeType \`json:"employeeTShirtSizes"\`
+   EmployeeProfiles map[string]Concept \`json:"employeeProfiles"\`
+   EmployeeSocialSecurityNumbers map[string]string \`json:"employeeSocialSecurityNumbers"\`
 }
 type Department int
 const (
@@ -1097,7 +1097,7 @@ type Person struct {
    Ssn string \`json:"ssn"\`
    Height float64 \`json:"height"\`
    Dob time.Time \`json:"dob"\`
-   nextOfKin := make(map[string]string) \`json:"nextOfKin"\`
+   NextOfKin map[string]string \`json:"nextOfKin"\`
 }
 type Employee struct {
    Person
@@ -5488,11 +5488,11 @@ message Info {
 }
 
 message Company {
-  optional map<string, string> CompanyProperties = 1;
-  optional map<SSN, Employee> EmployeeDirectory = 2;
-  optional map<string, Concept> EmployeeProfiles = 3;
-  optional map<string, SSN> EmployeeSocialSecurityNumbers = 4;
-  optional map<SSN, TShirtSizeType> EmployeeTShirtSizes = 5;
+  map<string, string> companyProperties = 1;
+  map<string, Employee> employeeDirectory = 2;
+  map<string, Concept> employeeProfiles = 3;
+  map<string, string> employeeSocialSecurityNumbers = 4;
+  map<string, TShirtSizeType> employeeTShirtSizes = 5;
   Address headquarters = 6;
   string name = 7;
 }
@@ -5542,7 +5542,7 @@ message Employee {
   string lastName = 9;
   optional string manager = 10;
   optional string middleNames = 11;
-  map<KinName, KinTelephone> NextOfKin = 12;
+  map<string, string> nextOfKin = 12;
   sint64 numDependents = 13;
   Address officeAddress = 14;
   bool retired = 15;
@@ -5567,7 +5567,7 @@ message Contractor {
   string lastName = 7;
   optional string manager = 8;
   optional string middleNames = 9;
-  map<KinName, KinTelephone> NextOfKin = 10;
+  map<string, string> nextOfKin = 10;
   string ssn = 11;
 }
 
@@ -5583,7 +5583,7 @@ message Manager {
   string lastName = 9;
   optional string manager = 10;
   optional string middleNames = 11;
-  map<KinName, KinTelephone> NextOfKin = 12;
+  map<string, string> nextOfKin = 12;
   sint64 numDependents = 13;
   Address officeAddress = 14;
   repeated string reports = 15;
@@ -6047,7 +6047,7 @@ pub enum TShirtSizeType {
    LARGE,
 }
 
-pub type EmployeeTShirtSizes = HashMap<SSN, TShirtSizeType>;
+pub type EmployeeTShirtSizes = HashMap<String, TShirtSizeType>;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Address {
@@ -6136,15 +6136,15 @@ pub struct Info {
 
 pub type CompanyProperties = HashMap<String, String>;
 
-pub type EmployeeLoginTimes = HashMap<String, Time>;
+pub type EmployeeLoginTimes = HashMap<String, DateTime<Utc>>;
 
-pub type EmployeeSocialSecurityNumbers = HashMap<String, SSN>;
+pub type EmployeeSocialSecurityNumbers = HashMap<String, String>;
 
-pub type NextOfKin = HashMap<KinName, KinTelephone>;
+pub type NextOfKin = HashMap<String, String>;
 
 pub type EmployeeProfiles = HashMap<String, Concept>;
 
-pub type EmployeeDirectory = HashMap<SSN, Employee>;
+pub type EmployeeDirectory = HashMap<String, Employee>;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Company {
@@ -6546,7 +6546,7 @@ pub struct Manager {
       rename = "manager",
       skip_serializing_if = "Option::is_none",
    )]
-   pub manager: Option<Manager>,
+   pub manager: Option<Box<Manager>>,
    
    #[serde(
       rename = "email",
@@ -7247,13 +7247,12 @@ xmlns:concerto="concerto"
    </xs:restriction>
 </xs:simpleType>
 <xs:element name="TShirtSizeType" type="org.acme.hr.base:TShirtSizeType"/>
-<xs:element name="EmployeeTShirtSizes">
-<xs:complexType>
+<xs:complexType name="EmployeeTShirtSizes">
    <xs:sequence>
-      <xs:element name="entry" type="EmployeeTShirtSizesEntryType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="entry" type="org.acme.hr.base:EmployeeTShirtSizesEntryType" minOccurs="0" maxOccurs="unbounded"/>
    </xs:sequence>
 </xs:complexType>
-</xs:element>
+<xs:element name="EmployeeTShirtSizes" type="org.acme.hr.base:EmployeeTShirtSizes"/>
 <xs:complexType name="EmployeeTShirtSizesEntryType">
    <xs:sequence>
       <xs:element name="key" type="xs:string"/>
@@ -7266,7 +7265,7 @@ xmlns:concerto="concerto"
    <xs:sequence>
       <xs:element name="street" type="xs:string"/>
       <xs:element name="city" type="xs:string"/>
-      <xs:element name="state" type="org.acme.hr.base:State"/>
+      <xs:element name="state" type="org.acme.hr.base:State" minOccurs="0"/>
       <xs:element name="zipCode" type="xs:string"/>
       <xs:element name="country" type="xs:string"/>
    </xs:sequence>
@@ -7317,78 +7316,72 @@ xmlns:concerto="concerto"
    </xs:complexContent>
 </xs:complexType>
 <xs:element name="Info" type="org.acme.hr:Info"/>
-<xs:element name="CompanyProperties">
-<xs:complexType>
+<xs:complexType name="CompanyProperties">
    <xs:sequence>
-      <xs:element name="entry" type="CompanyPropertiesEntryType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="entry" type="org.acme.hr:CompanyPropertiesEntryType" minOccurs="0" maxOccurs="unbounded"/>
    </xs:sequence>
 </xs:complexType>
-</xs:element>
+<xs:element name="CompanyProperties" type="org.acme.hr:CompanyProperties"/>
 <xs:complexType name="CompanyPropertiesEntryType">
    <xs:sequence>
       <xs:element name="key" type="xs:string"/>
       <xs:element name="value" type="xs:string"/>
    </xs:sequence>
 </xs:complexType>
-<xs:element name="EmployeeLoginTimes">
-<xs:complexType>
+<xs:complexType name="EmployeeLoginTimes">
    <xs:sequence>
-      <xs:element name="entry" type="EmployeeLoginTimesEntryType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="entry" type="org.acme.hr:EmployeeLoginTimesEntryType" minOccurs="0" maxOccurs="unbounded"/>
    </xs:sequence>
 </xs:complexType>
-</xs:element>
+<xs:element name="EmployeeLoginTimes" type="org.acme.hr:EmployeeLoginTimes"/>
 <xs:complexType name="EmployeeLoginTimesEntryType">
    <xs:sequence>
       <xs:element name="key" type="xs:string"/>
       <xs:element name="value" type="xs:dateTime"/>
    </xs:sequence>
 </xs:complexType>
-<xs:element name="EmployeeSocialSecurityNumbers">
-<xs:complexType>
+<xs:complexType name="EmployeeSocialSecurityNumbers">
    <xs:sequence>
-      <xs:element name="entry" type="EmployeeSocialSecurityNumbersEntryType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="entry" type="org.acme.hr:EmployeeSocialSecurityNumbersEntryType" minOccurs="0" maxOccurs="unbounded"/>
    </xs:sequence>
 </xs:complexType>
-</xs:element>
+<xs:element name="EmployeeSocialSecurityNumbers" type="org.acme.hr:EmployeeSocialSecurityNumbers"/>
 <xs:complexType name="EmployeeSocialSecurityNumbersEntryType">
    <xs:sequence>
       <xs:element name="key" type="xs:string"/>
       <xs:element name="value" type="xs:string"/>
    </xs:sequence>
 </xs:complexType>
-<xs:element name="NextOfKin">
-<xs:complexType>
+<xs:complexType name="NextOfKin">
    <xs:sequence>
-      <xs:element name="entry" type="NextOfKinEntryType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="entry" type="org.acme.hr:NextOfKinEntryType" minOccurs="0" maxOccurs="unbounded"/>
    </xs:sequence>
 </xs:complexType>
-</xs:element>
+<xs:element name="NextOfKin" type="org.acme.hr:NextOfKin"/>
 <xs:complexType name="NextOfKinEntryType">
    <xs:sequence>
       <xs:element name="key" type="xs:string"/>
       <xs:element name="value" type="xs:string"/>
    </xs:sequence>
 </xs:complexType>
-<xs:element name="EmployeeProfiles">
-<xs:complexType>
+<xs:complexType name="EmployeeProfiles">
    <xs:sequence>
-      <xs:element name="entry" type="EmployeeProfilesEntryType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="entry" type="org.acme.hr:EmployeeProfilesEntryType" minOccurs="0" maxOccurs="unbounded"/>
    </xs:sequence>
 </xs:complexType>
-</xs:element>
+<xs:element name="EmployeeProfiles" type="org.acme.hr:EmployeeProfiles"/>
 <xs:complexType name="EmployeeProfilesEntryType">
    <xs:sequence>
       <xs:element name="key" type="xs:string"/>
       <xs:element name="value" type="concerto:Concept"/>
    </xs:sequence>
 </xs:complexType>
-<xs:element name="EmployeeDirectory">
-<xs:complexType>
+<xs:complexType name="EmployeeDirectory">
    <xs:sequence>
-      <xs:element name="entry" type="EmployeeDirectoryEntryType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="entry" type="org.acme.hr:EmployeeDirectoryEntryType" minOccurs="0" maxOccurs="unbounded"/>
    </xs:sequence>
 </xs:complexType>
-</xs:element>
+<xs:element name="EmployeeDirectory" type="org.acme.hr:EmployeeDirectory"/>
 <xs:complexType name="EmployeeDirectoryEntryType">
    <xs:sequence>
       <xs:element name="key" type="xs:string"/>
@@ -7401,11 +7394,11 @@ xmlns:concerto="concerto"
    <xs:sequence>
       <xs:element name="name" type="xs:string"/>
       <xs:element name="headquarters" type="org.acme.hr.base:Address"/>
-      <xs:element name="companyProperties" type="org.acme.hr:CompanyProperties"/>
-      <xs:element name="employeeDirectory" type="org.acme.hr:EmployeeDirectory"/>
-      <xs:element name="employeeTShirtSizes" type="org.acme.hr.base:EmployeeTShirtSizes"/>
-      <xs:element name="employeeProfiles" type="org.acme.hr:EmployeeProfiles"/>
-      <xs:element name="employeeSocialSecurityNumbers" type="org.acme.hr:EmployeeSocialSecurityNumbers"/>
+      <xs:element name="companyProperties" type="org.acme.hr:CompanyProperties" minOccurs="0"/>
+      <xs:element name="employeeDirectory" type="org.acme.hr:EmployeeDirectory" minOccurs="0"/>
+      <xs:element name="employeeTShirtSizes" type="org.acme.hr.base:EmployeeTShirtSizes" minOccurs="0"/>
+      <xs:element name="employeeProfiles" type="org.acme.hr:EmployeeProfiles" minOccurs="0"/>
+      <xs:element name="employeeSocialSecurityNumbers" type="org.acme.hr:EmployeeSocialSecurityNumbers" minOccurs="0"/>
    </xs:sequence>
    </xs:extension>
    </xs:complexContent>
@@ -7456,7 +7449,7 @@ xmlns:concerto="concerto"
       <xs:element name="email" type="xs:string"/>
       <xs:element name="firstName" type="xs:string"/>
       <xs:element name="lastName" type="xs:string"/>
-      <xs:element name="middleNames" type="xs:string"/>
+      <xs:element name="middleNames" type="xs:string" minOccurs="0"/>
       <xs:element name="homeAddress" type="org.acme.hr.base:Address"/>
       <xs:element name="ssn" type="xs:string"/>
       <xs:element name="height" type="xs:double"/>
@@ -7478,7 +7471,7 @@ xmlns:concerto="concerto"
       <xs:element name="department" type="org.acme.hr:Department"/>
       <xs:element name="officeAddress" type="org.acme.hr.base:Address"/>
       <xs:element name="companyAssets" type="org.acme.hr:Equipment" minOccurs="0" maxOccurs="unbounded"/>
-      <xs:element name="manager" type="org.acme.hr:Manager"/>
+      <xs:element name="manager" type="org.acme.hr:Manager" minOccurs="0"/>
    </xs:sequence>
    </xs:extension>
    </xs:complexContent>
@@ -7489,7 +7482,7 @@ xmlns:concerto="concerto"
    <xs:extension base="org.acme.hr:Person">
    <xs:sequence>
       <xs:element name="company" type="org.acme.hr:Company"/>
-      <xs:element name="manager" type="org.acme.hr:Manager"/>
+      <xs:element name="manager" type="org.acme.hr:Manager" minOccurs="0"/>
    </xs:sequence>
    </xs:extension>
    </xs:complexContent>
