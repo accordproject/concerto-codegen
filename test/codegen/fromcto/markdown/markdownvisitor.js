@@ -271,8 +271,8 @@ describe('MarkdownVisitor', function () {
             mockDesc.getArguments.returns(['A metadata map']);
             mockMap.getDecorator.withArgs('description').returns(mockDesc);
 
-            mockMap.getKey.returns({ getType: () => 'String' });
-            mockMap.getValue.returns({ getType: () => 'Integer' });
+            mockMap.getKey.returns({ getType: () => 'String', getDecorators: () => [] });
+            mockMap.getValue.returns({ getType: () => 'Integer', getDecorators: () => [] });
             mockMap.getDecorators.returns([]);
 
             markdownVisitor.visitMapDeclaration(mockMap, param);
@@ -288,8 +288,8 @@ describe('MarkdownVisitor', function () {
             mockMap.getName.returns('EmployeeDirectory');
             mockMap.getFullyQualifiedName.returns('org.acme.hr.EmployeeDirectory');
             mockMap.getDecorator.withArgs('description').returns(null);
-            mockMap.getKey.returns({ getType: () => 'SSN' });
-            mockMap.getValue.returns({ getType: () => 'Employee' });
+            mockMap.getKey.returns({ getType: () => 'SSN', getDecorators: () => [] });
+            mockMap.getValue.returns({ getType: () => 'Employee', getDecorators: () => [] });
             mockMap.getDecorators.returns([]);
 
             const mockModelFile = sinon.createStubInstance(ModelFile);
@@ -301,6 +301,27 @@ describe('MarkdownVisitor', function () {
 
             mockFileWriter.writeLine.calledWith(0, '### EmployeeDirectory (Map)').should.be.ok;
             mockFileWriter.writeLine.calledWith(0, '| <code>org.acme.hr.base.SSN</code> | <code>org.acme.hr.Employee</code> |').should.be.ok;
+        });
+
+        it('should visit decorators on map declaration, key, and value', () => {
+            const mockMap = sinon.createStubInstance(MapDeclaration);
+            mockMap.getName.returns('AuditMap');
+            mockMap.getFullyQualifiedName.returns('org.acme.AuditMap');
+            mockMap.getDecorator.withArgs('description').returns(null);
+
+            const declDecorator = sinon.createStubInstance(Decorator);
+            const keyDecorator = sinon.createStubInstance(Decorator);
+            const valueDecorator = sinon.createStubInstance(Decorator);
+
+            mockMap.getDecorators.returns([declDecorator]);
+            mockMap.getKey.returns({ getType: () => 'String', getDecorators: () => [keyDecorator] });
+            mockMap.getValue.returns({ getType: () => 'String', getDecorators: () => [valueDecorator] });
+
+            markdownVisitor.visitMapDeclaration(mockMap, param);
+
+            declDecorator.accept.calledOnceWith(markdownVisitor, param).should.be.ok;
+            keyDecorator.accept.calledOnceWith(markdownVisitor, param).should.be.ok;
+            valueDecorator.accept.calledOnceWith(markdownVisitor, param).should.be.ok;
         });
     });
 
@@ -356,6 +377,26 @@ describe('MarkdownVisitor', function () {
             mockFileWriter.writeLine.calledWith(0, '### Count (Scalar)').should.be.ok;
             mockFileWriter.writeLine.calledWith(0, '| Type | Default Value | Constraints |').should.be.ok;
             mockFileWriter.writeLine.calledWith(0, '| <code>Integer</code> | <code>0</code> |  |').should.be.ok;
+        });
+
+        it('should escape pipes in scalar defaults and regex constraints and HTML-encode default values', () => {
+            const mockScalar = sinon.createStubInstance(ScalarDeclaration);
+            mockScalar.getName.returns('Color');
+            mockScalar.getFullyQualifiedName.returns('org.acme.Color');
+            mockScalar.getType.returns('String');
+            mockScalar.getDefaultValue.returns('red|blue <unknown> &copy;');
+            mockScalar.getDecorator.withArgs('description').returns(null);
+            mockScalar.getValidator.returns({
+                getRegex: () => '/red|blue/',
+            });
+            mockScalar.getDecorators.returns([]);
+
+            markdownVisitor.visitScalarDeclaration(mockScalar, param);
+
+            mockFileWriter.writeLine.calledWith(
+                0,
+                '| <code>String</code> | <code>red\\|blue &lt;unknown&gt; &amp;copy;</code> | Matches Regular Expression: `/red\\|blue/` |'
+            ).should.be.ok;
         });
     });
 
