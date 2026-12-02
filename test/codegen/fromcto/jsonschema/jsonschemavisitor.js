@@ -357,12 +357,33 @@ describe('JSONSchema (samples)', function () {
             modelManager.addCTOModel(`namespace test@1.0.0
             concept Test {
                 o String dashInClass regex=/^[\\w\\-<\\>]+$/
-                o String unfixable regex=/^\\a<\\>$/
+                o String unfixable regex=/^a{1<\\>$/
             }`);
             const visitor = new JSONSchemaVisitor();
             const schema = modelManager.accept(visitor, { rootType: 'test@1.0.0.Test'});
             expect(schema.properties.dashInClass.pattern).equal('^[\\w\\-<>]+$');
-            expect(schema.properties.unfixable.pattern).equal('^\\a<\\>$');
+            expect(schema.properties.unfixable.pattern).equal('^a{1<\\>$');
+        });
+
+        it('should drop the backslash from letters that only mean themselves without the u flag', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace test@1.0.0
+            concept Test {
+                o String letters regex=/^\\a\\q<\\>$/
+                o String property regex=/^\\p\\P\\<$/
+                o String meaningful regex=/^\\d\\w\\s\\b\\x41\\u0041\\<$/
+                o String namedGroup regex=/^(?<n>x)\\k<n>\\<$/
+                o String noNamedGroup regex=/^\\k\\<$/
+            }`);
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, { rootType: 'test@1.0.0.Test'});
+            expect(schema.properties.letters.pattern).equal('^aq<>$');
+            expect(schema.properties.property.pattern).equal('^pP<$');
+            expect(schema.properties.meaningful.pattern).equal('^\\d\\w\\s\\b\\x41\\u0041<$');
+            expect(schema.properties.namedGroup.pattern).equal('^(?<n>x)\\k<n><$');
+            expect(schema.properties.noNamedGroup.pattern).equal('^k<$');
+            Object.values(schema.properties)
+                .forEach(property => expect(new RegExp(property.pattern, 'u').source).equal(property.pattern));
         });
 
         it('should inline types for simple model', () => {
