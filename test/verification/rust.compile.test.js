@@ -19,7 +19,6 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { dir } = require('tmp-promise');
-const { ModelManager } = require('@accordproject/concerto-core');
 
 const { ModelManager } = require('@accordproject/concerto-core');
 const { FileWriter } = require('@accordproject/concerto-util');
