@@ -28,6 +28,7 @@ const Field = require('@accordproject/concerto-core').Field;
 const ModelFile = require('@accordproject/concerto-core').ModelFile;
 const ModelManager = require('@accordproject/concerto-core').ModelManager;
 const RelationshipDeclaration = require('@accordproject/concerto-core').RelationshipDeclaration;
+const ScalarDeclaration = require('@accordproject/concerto-core').ScalarDeclaration;
 const FileWriter = require('@accordproject/concerto-util').FileWriter;
 const InMemoryWriter = require('@accordproject/concerto-util').InMemoryWriter;
 const ModelUtil = require('@accordproject/concerto-core').ModelUtil;
@@ -451,7 +452,7 @@ describe('XmlSchemaVisitor', function () {
             };
 
             const mockMapDeclaration    = sinon.createStubInstance(MapDeclaration);
-            const mockDeclaration       = sinon.createStubInstance(ClassDeclaration);
+            const mockDeclaration       = sinon.createStubInstance(ScalarDeclaration);
             const isScalarDeclaration   = sinon.stub();
             const getKeyType            = sinon.stub();
             const getValueType          = sinon.stub();
@@ -1025,6 +1026,145 @@ describe('XmlSchemaVisitor', function () {
             param.fileWriter.writeLine.withArgs(2, '<xs:element name="metadata" minOccurs="0">').calledOnce.should.be.ok;
             param.fileWriter.writeLine.withArgs(5, '<xs:element name="entry" type="org.acme:LabelsEntryType" minOccurs="1" maxOccurs="20"/>').calledOnce.should.be.ok;
         });
+
+        /**
+         * Returns a stub of a String field with a string validator.
+         * @param {Object} validator - the results of the validator methods
+         * @returns {Field} the stub
+         */
+        function mockStringField(validator) {
+            const mockField = sinon.createStubInstance(Field);
+            mockField.isField.returns(true);
+            mockField.getFullyQualifiedTypeName.returns('String');
+            mockField.getName.returns('Bob');
+            mockField.getValidator.returns({
+                getMinLength: () => validator.minLength,
+                getMaxLength: () => validator.maxLength,
+                getRegex: () => validator.regex ?? null,
+            });
+            return mockField;
+        }
+
+        /**
+         * Returns the facets that a stub file writer was given for a field.
+         * @param {FileWriter} fileWriter - the stub file writer
+         * @returns {string[]} the lines written at the indentation of facets
+         */
+        function facetLines(fileWriter) {
+            return fileWriter.writeLine.args.filter(([indent]) => indent === 5).map(([, line]) => line);
+        }
+
+        /**
+         * Returns a stub of a number field with a number validator.
+         * @param {string} type - the Concerto type of the field
+         * @param {number|null} lowerBound - the lower bound of the validator
+         * @param {number|null} upperBound - the upper bound of the validator
+         * @returns {Field} the stub
+         */
+        function mockNumberField(type, lowerBound, upperBound) {
+            const mockField = sinon.createStubInstance(Field);
+            mockField.isField.returns(true);
+            mockField.getFullyQualifiedTypeName.returns(type);
+            mockField.getName.returns('Bob');
+            mockField.getValidator.returns({
+                getLowerBound: () => lowerBound,
+                getUpperBound: () => upperBound,
+            });
+            return mockField;
+        }
+
+        it('should write length facets for a String field with a length validator', () => {
+            xmlSchemaVisitor.visitField(mockStringField({ minLength: 1, maxLength: 10 }), { fileWriter: mockFileWriter });
+
+            mockFileWriter.writeLine.args.should.deep.equal([
+                [2, '<xs:element name="Bob">'],
+                [3, '<xs:simpleType>'],
+                [4, '<xs:restriction base="xs:string">'],
+                [5, '<xs:minLength value="1"/>'],
+                [5, '<xs:maxLength value="10"/>'],
+                [4, '</xs:restriction>'],
+                [3, '</xs:simpleType>'],
+                [2, '</xs:element>'],
+            ]);
+        });
+
+        it('should write a minLength facet of 0 and leave out a missing maxLength', () => {
+            xmlSchemaVisitor.visitField(mockStringField({ minLength: 0, maxLength: null }), { fileWriter: mockFileWriter });
+
+            facetLines(mockFileWriter).should.deep.equal(['<xs:minLength value="0"/>']);
+        });
+
+        it('should write a pattern facet for a String field with a regex validator', () => {
+            xmlSchemaVisitor.visitField(mockStringField({ regex: /^[A-Z]{3}$/ }), { fileWriter: mockFileWriter });
+
+            mockFileWriter.writeLine.args.should.deep.equal([
+                [2, '<xs:element name="Bob">'],
+                [3, '<xs:simpleType>'],
+                [4, '<xs:restriction base="xs:string">'],
+                [5, '<xs:pattern value="[A-Z]{3}"/>'],
+                [4, '</xs:restriction>'],
+                [3, '</xs:simpleType>'],
+                [2, '</xs:element>'],
+            ]);
+        });
+
+        it('should escape a pattern for an XML attribute', () => {
+            xmlSchemaVisitor.visitField(mockStringField({ regex: /^[^<&>"]*$/ }), { fileWriter: mockFileWriter });
+
+            facetLines(mockFileWriter).should.deep.equal(['<xs:pattern value="[^&lt;&amp;&gt;&quot;]*"/>']);
+        });
+
+        it('should write the length facets but no pattern for a regex that a pattern cannot express', () => {
+            xmlSchemaVisitor.visitField(mockStringField({ maxLength: 5, regex: /^(?!admin)/ }), { fileWriter: mockFileWriter });
+
+            facetLines(mockFileWriter).should.deep.equal(['<xs:maxLength value="5"/>']);
+        });
+
+        it('should write a plain element when a validator has no facets', () => {
+            xmlSchemaVisitor.visitField(mockStringField({ regex: /^(?!admin)/ }), { fileWriter: mockFileWriter });
+
+            mockFileWriter.writeLine.args.should.deep.equal([
+                [2, '<xs:element name="Bob" type="xs:string"/>'],
+            ]);
+        });
+
+        it('should write range facets for Integer, Long and Double fields', () => {
+            [['Integer', 'xs:integer', 0, 10], ['Long', 'xs:long', -5, 5], ['Double', 'xs:double', 0, 2.5]].forEach(([type, xsType, lower, upper]) => {
+                const fileWriter = sinon.createStubInstance(FileWriter);
+                xmlSchemaVisitor.visitField(mockNumberField(type, lower, upper), { fileWriter });
+
+                fileWriter.writeLine.args.should.deep.equal([
+                    [2, '<xs:element name="Bob">'],
+                    [3, '<xs:simpleType>'],
+                    [4, `<xs:restriction base="${xsType}">`],
+                    [5, `<xs:minInclusive value="${lower}"/>`],
+                    [5, `<xs:maxInclusive value="${upper}"/>`],
+                    [4, '</xs:restriction>'],
+                    [3, '</xs:simpleType>'],
+                    [2, '</xs:element>'],
+                ]);
+            });
+        });
+
+        it('should write only the bounds that a range validator has', () => {
+            xmlSchemaVisitor.visitField(mockNumberField('Long', null, -1), { fileWriter: mockFileWriter });
+            facetLines(mockFileWriter).should.deep.equal(['<xs:maxInclusive value="-1"/>']);
+
+            const fileWriter = sinon.createStubInstance(FileWriter);
+            xmlSchemaVisitor.visitField(mockNumberField('Integer', 5, null), { fileWriter });
+            facetLines(fileWriter).should.deep.equal(['<xs:minInclusive value="5"/>']);
+        });
+
+        it('should write facets for an optional array field with a validator', () => {
+            const mockField = mockStringField({ regex: /^[a-z]+$/ });
+            mockField.isArray.returns(true);
+            mockField.isOptional.returns(true);
+
+            xmlSchemaVisitor.visitField(mockField, { fileWriter: mockFileWriter });
+
+            mockFileWriter.writeLine.withArgs(2, '<xs:element name="Bob" minOccurs="0" maxOccurs="unbounded">').calledOnce.should.be.ok;
+            facetLines(mockFileWriter).should.deep.equal(['<xs:pattern value="[a-z]+"/>']);
+        });
     });
 
     describe('visitEnumValueDeclaration', () => {
@@ -1199,6 +1339,172 @@ concept Person {
             file.should.contain('<xs:element name="entry" type="org.base:LabelsEntryType" minOccurs="0" maxOccurs="5"/>');
             file.should.not.contain('<xs:element name="Colors">');
         });
+    });
+
+    describe('validators', () => {
+        /**
+         * Returns the lines of an element with an anonymous simple type, as InMemoryWriter
+         * writes them at an indentation of 2.
+         * @param {string} start - the start tag of the element
+         * @param {string} base - the base type of the restriction
+         * @param {string[]} facets - the facet elements
+         * @returns {string} the lines of the element
+         */
+        function restrictedElement(start, base, facets) {
+            return [
+                `      ${start}`,
+                '         <xs:simpleType>',
+                `            <xs:restriction base="${base}">`,
+                ...facets.map((facet) => `               ${facet}`),
+                '            </xs:restriction>',
+                '         </xs:simpleType>',
+                '      </xs:element>',
+            ].join('\n');
+        }
+
+        it('should write the validators of fields, scalars and map keys and values as facets', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace org.base@1.0.0
+scalar SSN extends String regex=/^\\d{3}-\\d{2}-\\d{4}$/
+scalar Percent extends Double range=[0.0,100.0]
+scalar Name extends String`);
+            modelManager.addCTOModel(`namespace org.acme@1.0.0
+import org.base@1.0.0.{SSN, Percent, Name}
+map Scores {
+    o SSN
+    o Percent
+}
+concept Person {
+    o String name length=[1,10] regex=/^[A-Z]/
+    o Integer age range=[0,150]
+    o SSN ssn optional
+    o Percent[] percents
+    o Name nickname
+    o String[] tags regex=/^[a-z]+$/
+    o Scores scores
+}`);
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(xmlSchemaVisitor, { fileWriter });
+            const file = fileWriter.getFilesInMemory().get('org.acme@1.0.0.xsd');
+
+            file.should.contain(restrictedElement('<xs:element name="key">', 'xs:string', [
+                '<xs:pattern value="[0-9]{3}-[0-9]{2}-[0-9]{4}"/>',
+            ]));
+            file.should.contain(restrictedElement('<xs:element name="value">', 'xs:double', [
+                '<xs:minInclusive value="0"/>',
+                '<xs:maxInclusive value="100"/>',
+            ]));
+            file.should.contain(restrictedElement('<xs:element name="name">', 'xs:string', [
+                '<xs:minLength value="1"/>',
+                '<xs:maxLength value="10"/>',
+                '<xs:pattern value="[A-Z][\\s\\S]*"/>',
+            ]));
+            file.should.contain(restrictedElement('<xs:element name="age">', 'xs:integer', [
+                '<xs:minInclusive value="0"/>',
+                '<xs:maxInclusive value="150"/>',
+            ]));
+            file.should.contain(restrictedElement('<xs:element name="ssn" minOccurs="0">', 'xs:string', [
+                '<xs:pattern value="[0-9]{3}-[0-9]{2}-[0-9]{4}"/>',
+            ]));
+            file.should.contain(restrictedElement('<xs:element name="percents" minOccurs="0" maxOccurs="unbounded">', 'xs:double', [
+                '<xs:minInclusive value="0"/>',
+                '<xs:maxInclusive value="100"/>',
+            ]));
+            file.should.contain('<xs:element name="nickname" type="xs:string"/>');
+            file.should.contain(restrictedElement('<xs:element name="tags" minOccurs="0" maxOccurs="unbounded">', 'xs:string', [
+                '<xs:pattern value="[a-z]+"/>',
+            ]));
+            file.should.contain('<xs:element name="scores" type="org.acme:Scores"/>');
+        });
+    });
+
+    describe('toXsPattern', () => {
+        const ANY = '[\\s\\S]*';
+
+        // the regexes use escapes, characters and classes that a model may contain and
+        // that the conversion has to handle, even where JavaScript doesn't need them
+        /* eslint-disable no-useless-escape, no-control-regex, no-empty-character-class */
+        [
+            // anchors, and the ends that need padding because a regex can match anywhere
+            [/^abc$/, 'abc'],
+            [/abc/, `${ANY}abc${ANY}`],
+            [/^abc/, `abc${ANY}`],
+            [/abc$/, `${ANY}abc`],
+            [/^$/, ''],
+            [/^a$|b/, `a|${ANY}b${ANY}`],
+            [/^(a|b)$/, '(a|b)'],
+            // escapes
+            [/^\d\w\s$/, '[0-9][a-zA-Z0-9_][\\s\\p{Z}]'],
+            [/^\D\W\S$/, '[^0-9][^a-zA-Z0-9_][^\\s\\p{Z}]'],
+            [/^\t\n\r$/, '\\t\\n\\r'],
+            [/^\/\$\.\-\\$/, '/$\\.-\\\\'],
+            [new RegExp('^a\tb$'), 'a\\tb'],
+            // literal characters that XML Schema gives a meaning
+            [/^\(\)\*\+\?\|\{\}\[\]\^$/, '\\(\\)\\*\\+\\?\\|\\{\\}\\[\\]\\^'],
+            [/^a{$/, 'a\\{'],
+            [/^a}]$/, 'a\\}\\]'],
+            // character classes
+            [/^[\w.-]+$/, '[a-zA-Z0-9_.\\-]+'],
+            [/^[^\s\d]$/, '[^\\s\\p{Z}0-9]'],
+            [/^[\]\[\\^]$/, '[\\]\\[\\\\\\^]'],
+            [/^[a-z0-9]$/, '[a-z0-9]'],
+            [/^[!--]$/, '[!-\\-]'],
+            [/^[ -\]]$/, '[ -\\]]'],
+            [/^[$.]$/, '[$.]'],
+            [/^[-a-]$/, '[\\-a\\-]'],
+            [/^[\d-z]$/, '[0-9\\-z]'],
+            [/^[\t\n]$/, '[\\t\\n]'],
+            // groups and quantifiers
+            [/^(?:ab)+?c{2,3}?d*?e??f{2,}$/, '(ab)+c{2,3}d*e?f{2,}'],
+            [new RegExp('^\u{1F600}+$', 'u'), '\u{1F600}+'],
+            // flags that don't change which values match
+            [/^a$/gu, 'a'],
+            [{ source: '^a$' }, 'a'],
+        ].forEach(([regex, pattern]) => {
+            it(`should convert ${regex} to ${JSON.stringify(pattern)}`, () => {
+                xmlSchemaVisitor.toXsPattern(regex).should.equal(pattern);
+            });
+        });
+
+        [
+            /abc/i,
+            /^a$/m,
+            /^.$/s,
+            /abc/y,
+            { source: 'abc', flags: 'v' },
+            /^(?=a)/,
+            /^(?<=a)b/,
+            /^(?<name>a)$/,
+            /^(a)\1$/,
+            /\bword\b/,
+            /\Bx/,
+            /^\p{L}+$/u,
+            /^\x41$/,
+            /^\u0041$/,
+            /^\cA$/,
+            /^\0$/,
+            new RegExp('\\a'),
+            /(^a)/,
+            /(a$)/,
+            /^^a/,
+            /a$b/,
+            /^a$$/,
+            /[]/,
+            /[^]/,
+            /^[\D]$/,
+            /^[\W]$/,
+            /^[\S]$/,
+            /^[\b]$/,
+            /^[\--z]$/,
+            new RegExp('^\u{1F600}$'),
+            new RegExp('\u0001'),
+            new RegExp('[\u0001]'),
+        ].forEach((regex) => {
+            it(`should not convert ${regex.source ?? regex}${regex.flags ?? ''}`, () => {
+                (xmlSchemaVisitor.toXsPattern(regex) === null).should.be.true;
+            });
+        });
+        /* eslint-enable no-useless-escape, no-control-regex, no-empty-character-class */
     });
 
     describe('toXsName and identifier escaping', () => {
