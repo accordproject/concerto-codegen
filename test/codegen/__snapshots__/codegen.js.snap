@@ -1081,7 +1081,7 @@ import "concerto_1_0_0";
 type pii struct {
    concerto_decorator_1_0_0.Decorator
    IsPii bool \`json:"isPii"\`
-   Category Category \`json:"category"\`
+   Category org_acme_hr_base_1_0_0.Category \`json:"category"\`
 }
 type Info struct {
    concerto_1_0_0.Concept
@@ -1090,11 +1090,11 @@ type Info struct {
 type Company struct {
    concerto_1_0_0.Concept
    Name string \`json:"name"\`
-   Headquarters Address \`json:"headquarters"\`
+   Headquarters org_acme_hr_base_1_0_0.Address \`json:"headquarters"\`
    CompanyProperties map[string]string \`json:"companyProperties"\`
    EmployeeDirectory map[string]Employee \`json:"employeeDirectory"\`
-   EmployeeTShirtSizes map[string]TShirtSizeType \`json:"employeeTShirtSizes"\`
-   EmployeeProfiles map[string]Concept \`json:"employeeProfiles"\`
+   EmployeeTShirtSizes map[string]org_acme_hr_base_1_0_0.TShirtSizeType \`json:"employeeTShirtSizes"\`
+   EmployeeProfiles map[string]concerto_1_0_0.Concept \`json:"employeeProfiles"\`
    EmployeeSocialSecurityNumbers map[string]string \`json:"employeeSocialSecurityNumbers"\`
 }
 type Department int
@@ -1125,7 +1125,7 @@ type Person struct {
    FirstName string \`json:"firstName"\`
    LastName string \`json:"lastName"\`
    MiddleNames string \`json:"middleNames"\`
-   HomeAddress Address \`json:"homeAddress"\`
+   HomeAddress org_acme_hr_base_1_0_0.Address \`json:"homeAddress"\`
    Ssn string \`json:"ssn"\`
    Height float64 \`json:"height"\`
    Dob time.Time \`json:"dob"\`
@@ -1138,7 +1138,7 @@ type Employee struct {
    NumDependents int32 \`json:"numDependents"\`
    Retired bool \`json:"retired"\`
    Department Department \`json:"department"\`
-   OfficeAddress Address \`json:"officeAddress"\`
+   OfficeAddress org_acme_hr_base_1_0_0.Address \`json:"officeAddress"\`
    CompanyAssets []Equipment \`json:"companyAssets"\`
    Manager *Manager \`json:"manager"\`
 }
@@ -1161,7 +1161,7 @@ type Onboarded struct {
 type ChangeOfAddress struct {
    concerto_1_0_0.Transaction
    Person *Person \`json:"Person"\`
-   NewAddress Address \`json:"newAddress"\`
+   NewAddress org_acme_hr_base_1_0_0.Address \`json:"newAddress"\`
 }
 ",
 }

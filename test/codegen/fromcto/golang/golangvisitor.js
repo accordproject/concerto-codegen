@@ -670,4 +670,96 @@ describe('GoLangVisitor', function () {
             goVisit.toGoPackageName('some.dotted.sequence').should.deep.equal('some_dotted_sequence');
         });
     });
+
+    describe('cross-namespace type qualification', () => {
+        it('should qualify cross-namespace fields, array fields, relationships, and maps', () => {
+            const mm = new ModelManager();
+            mm.addCTOModel(`
+                namespace org.acme.base@1.0.0
+                enum BaseStatus {
+                    o ACTIVE
+                }
+                concept BaseInfo {
+                    o String label
+                }
+                asset BaseAsset identified by id {
+                    o String id
+                }
+                map BaseStatusMap {
+                    o String
+                    o BaseStatus
+                }
+            `, 'base.cto');
+            const derivedFile = mm.addCTOModel(`
+                namespace org.acme.derived@1.0.0
+                import org.acme.base@1.0.0.{BaseStatus, BaseInfo, BaseAsset, BaseStatusMap}
+                concept LocalInfo {
+                    o String note
+                }
+                map DerivedInfoMap {
+                    o String
+                    o BaseInfo
+                }
+                asset DerivedAsset extends BaseAsset {
+                    o BaseInfo info
+                    o BaseInfo[] extraInfos
+                    o LocalInfo local
+                    o BaseStatusMap baseMap
+                    o DerivedInfoMap derivedMap
+                    --> BaseAsset parentAsset
+                    --> BaseAsset[] relatedAssets
+                }
+            `, 'derived.cto');
+
+            const param = {
+                fileWriter: mockFileWriter,
+            };
+
+            goVisit.visitModelFile(derivedFile, param);
+
+            mockFileWriter.writeLine.withArgs(1, 'org_acme_base_1_0_0.BaseAsset').calledOnce.should.be.true;
+            mockFileWriter.writeLine.withArgs(1, 'Info org_acme_base_1_0_0.BaseInfo `json:"info"`').calledOnce.should.be.true;
+            mockFileWriter.writeLine.withArgs(1, 'ExtraInfos []org_acme_base_1_0_0.BaseInfo `json:"extraInfos"`').calledOnce.should.be.true;
+            mockFileWriter.writeLine.withArgs(1, 'Local LocalInfo `json:"local"`').calledOnce.should.be.true;
+            mockFileWriter.writeLine.withArgs(1, 'BaseMap map[string]org_acme_base_1_0_0.BaseStatus `json:"baseMap"`').calledOnce.should.be.true;
+            mockFileWriter.writeLine.withArgs(1, 'DerivedMap map[string]org_acme_base_1_0_0.BaseInfo `json:"derivedMap"`').calledOnce.should.be.true;
+            mockFileWriter.writeLine.withArgs(1, 'ParentAsset *org_acme_base_1_0_0.BaseAsset `json:"parentAsset"`').calledOnce.should.be.true;
+            mockFileWriter.writeLine.withArgs(1, 'RelatedAssets []*org_acme_base_1_0_0.BaseAsset `json:"relatedAssets"`').calledOnce.should.be.true;
+        });
+
+        it('should qualify aliased cross-namespace imports using the target type name', () => {
+            const prevImportAliasing = process.env.IMPORT_ALIASING;
+            process.env.IMPORT_ALIASING = 'true';
+            try {
+                const mm = new ModelManager();
+                mm.addCTOModel(`
+                    namespace org.acme.base@1.0.0
+                    concept BaseInfo {
+                        o String label
+                    }
+                `, 'base.cto');
+                const derivedFile = mm.addCTOModel(`
+                    namespace org.acme.derived@1.0.0
+                    import org.acme.base@1.0.0.{BaseInfo as AliasedInfo}
+                    concept Wrapper {
+                        o AliasedInfo info
+                    }
+                `, 'derived.cto');
+
+                const param = {
+                    fileWriter: mockFileWriter,
+                };
+
+                goVisit.visitModelFile(derivedFile, param);
+
+                mockFileWriter.writeLine.withArgs(1, 'Info org_acme_base_1_0_0.BaseInfo `json:"info"`').calledOnce.should.be.true;
+            } finally {
+                if (prevImportAliasing === undefined) {
+                    delete process.env.IMPORT_ALIASING;
+                } else {
+                    process.env.IMPORT_ALIASING = prevImportAliasing;
+                }
+            }
+        });
+    });
 });
