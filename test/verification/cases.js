@@ -44,7 +44,6 @@ const CASES = [
         files: ['hr_base.cto'],
         skip: {
             // jsonschema: 'empty Level enum produces invalid JSON Schema (enum must have >= 1 item)',
-            protobuf:'Empty enum produces invalid Protobuf (enum must have >= 1 item)',
             graphql: 'map types emit invalid GraphQL SDL (key/value field syntax)',
             golang: 'GoLangVisitor emits bare package-name imports (e.g. import "concerto_decorator_1_0_0") instead of Go module-relative import paths, so any cross-namespace model fails go build',
         },
@@ -56,7 +55,7 @@ const CASES = [
         skip: {
             // typescript: 'TypescriptVisitor emits non-compilable TS (duplicate ICategory, map import bugs)',
             // jsonschema: 'ambiguous $ref for org.acme.hr@1.0.0.Person.nextOfKin',
-            protobuf: 'Empty enum produces invalid Protobuf (enum must have >= 1 item)',
+            protobuf: 'generated org.acme.hr proto imports concerto.decorator.v1_0_0.proto, which is not generated, so protoc fails to resolve the imported types',
             graphql: 'map types emit invalid GraphQL SDL (key/value field syntax)',
             openapi: 'JSON Schema $decorators and invalid schema nesting fail OpenAPI struct validation',
             golang: 'GoLangVisitor emits bare package-name imports (e.g. import "concerto_decorator_1_0_0") instead of Go module-relative import paths, so any cross-namespace model fails go build',

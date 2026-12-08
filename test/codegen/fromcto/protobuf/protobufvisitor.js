@@ -193,7 +193,7 @@ describe('ProtobufVisitor', function () {
     });
 
     describe('visitEnumDeclaration', () => {
-        it('should write the class declaration for an enum', () => {
+        it('should write an UNSPECIFIED value for an empty enum', () => {
             let param = {
                 fileWriter: mockFileWriter
             };
@@ -204,8 +204,10 @@ describe('ProtobufVisitor', function () {
 
             protobufVisitor.visitEnumDeclaration(mockEnumDeclaration, param);
 
-            param.fileWriter.writeLine.callCount.should.deep.equal(1);
-            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([0, 'enum Person {}\n']);
+            param.fileWriter.writeLine.callCount.should.deep.equal(3);
+            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([0, 'enum Person {']);
+            param.fileWriter.writeLine.getCall(1).args.should.deep.equal([0, '  Person_UNSPECIFIED = 0;']);
+            param.fileWriter.writeLine.getCall(2).args.should.deep.equal([0, '}\n']);
         });
     });
 

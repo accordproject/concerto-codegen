@@ -5581,7 +5581,9 @@ message Address {
   string zipCode = 5;
 }
 
-enum Level {}
+enum Level {
+  Level_UNSPECIFIED = 0;
+}
 
 ",
 }
