@@ -18,6 +18,8 @@ This API allows you to generate models of varying sizes (up to 100 MiB) which ca
 You can generate a model up to a specified number of declarations and properties using:
 
 ```js
+const { BenchmarkModelGenerator } = require('@accordproject/concerto-codegen');
+
 const benchmarkModelGenerator = new BenchmarkModelGenerator();
 const generated = benchmarkModelGenerator.generateConcertoModels({
     nDeclarations: 5, // Number of declarations in the model
@@ -34,6 +36,8 @@ You can generate a model up to a specified size in bytes, however you would need
 If you'd like to grow it by number of declarations, you will need to specify the number of properties that you wish the model to have (defaults to `1`):
 
 ```js
+const { BenchmarkModelGenerator } = require('@accordproject/concerto-codegen');
+
 const benchmarkModelGenerator = new BenchmarkModelGenerator();
 const generated = benchmarkModelGenerator.generateConcertoModels({
     generateUpToSize: 10000, // Target upper limit of growth in bytes
@@ -47,11 +51,13 @@ const generated = benchmarkModelGenerator.generateConcertoModels({
 If you'd like to grow it by number of properties, you will need to specify the number of declarations that you wish the model to have (defaults to `1`):
 
 ```js
+const { BenchmarkModelGenerator } = require('@accordproject/concerto-codegen');
+
 const benchmarkModelGenerator = new BenchmarkModelGenerator();
 const generated = benchmarkModelGenerator.generateConcertoModels({
     generateUpToSize: 10000, // Target upper limit of growth in bytes
     growBy: 'properties', // Element type by which the model should grow
-    nProperties: 5, // Number of declarations in the model
+    nDeclarations: 5, // Number of declarations in the model
 });
 ```
 
