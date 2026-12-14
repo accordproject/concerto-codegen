@@ -2550,71 +2550,111 @@ exports[`codegen #formats check we can convert all formats from namespace versio
           "$ref": "#/definitions/org.acme.hr.base@1.0.0.Address"
         },
         "companyProperties": {
-          "schema": {
-            "title": "CompanyProperties",
-            "description": "An instance of org.acme.hr@1.0.0.CompanyProperties",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "type": "string"
-            }
+          "title": "CompanyProperties",
+          "description": "An instance of org.acme.hr@1.0.0.CompanyProperties",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
           }
         },
         "employeeDirectory": {
-          "schema": {
-            "title": "EmployeeDirectory",
-            "description": "An instance of org.acme.hr@1.0.0.EmployeeDirectory",
-            "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "pattern": "/(\\\\d{3}-\\\\d{2}-\\\\d{4})+/"
-            },
-            "additionalProperties": {
-              "$ref": "#/definitions/org.acme.hr@1.0.0.Employee"
-            }
+          "title": "EmployeeDirectory",
+          "description": "An instance of org.acme.hr@1.0.0.EmployeeDirectory",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "(\\\\d{3}-\\\\d{2}-\\\\d{4})+"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.Employee"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.Manager"
+              }
+            ]
+          },
+          "$decorators": {
+            "category": [
+              {
+                "type": "Identifier",
+                "name": "GeneralCategory",
+                "array": false
+              }
+            ]
           }
         },
         "employeeTShirtSizes": {
-          "schema": {
-            "title": "EmployeeTShirtSizes",
-            "description": "An instance of org.acme.hr.base@1.0.0.EmployeeTShirtSizes",
-            "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "pattern": "/(\\\\d{3}-\\\\d{2}-\\\\d{4})+/"
-            },
-            "additionalProperties": {
-              "$ref": "#/definitions/org.acme.hr@1.0.0.TShirtSizeType"
-            }
+          "title": "EmployeeTShirtSizes",
+          "description": "An instance of org.acme.hr.base@1.0.0.EmployeeTShirtSizes",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "(\\\\d{3}-\\\\d{2}-\\\\d{4})+"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/org.acme.hr.base@1.0.0.TShirtSizeType"
           }
         },
         "employeeProfiles": {
-          "schema": {
-            "title": "EmployeeProfiles",
-            "description": "An instance of org.acme.hr@1.0.0.EmployeeProfiles",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "$ref": "#/definitions/org.acme.hr@1.0.0.Concept"
-            }
+          "title": "EmployeeProfiles",
+          "description": "An instance of org.acme.hr@1.0.0.EmployeeProfiles",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/concerto@1.0.0.Concept"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.Category"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.GeneralCategory"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.State"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.TShirtSizeType"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.Address"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr.base@1.0.0.Level"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.Info"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.Company"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.Department"
+              },
+              {
+                "$ref": "#/definitions/org.acme.hr@1.0.0.LaptopMake"
+              }
+            ]
           }
         },
         "employeeSocialSecurityNumbers": {
-          "schema": {
-            "title": "EmployeeSocialSecurityNumbers",
-            "description": "An instance of org.acme.hr@1.0.0.EmployeeSocialSecurityNumbers",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "type": "SSN",
-              "pattern": "/(\\\\d{3}-\\\\d{2}-\\\\d{4})+/"
-            }
+          "title": "EmployeeSocialSecurityNumbers",
+          "description": "An instance of org.acme.hr@1.0.0.EmployeeSocialSecurityNumbers",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "(\\\\d{3}-\\\\d{2}-\\\\d{4})+"
           }
         }
       },
@@ -2756,16 +2796,14 @@ exports[`codegen #formats check we can convert all formats from namespace versio
           "type": "string"
         },
         "nextOfKin": {
-          "schema": {
-            "title": "NextOfKin",
-            "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "type": "KinTelephone"
-            }
+          "title": "NextOfKin",
+          "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
           }
         }
       },
@@ -2862,16 +2900,14 @@ exports[`codegen #formats check we can convert all formats from namespace versio
           "type": "string"
         },
         "nextOfKin": {
-          "schema": {
-            "title": "NextOfKin",
-            "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "type": "KinTelephone"
-            }
+          "title": "NextOfKin",
+          "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
           }
         }
       },
@@ -2960,16 +2996,14 @@ exports[`codegen #formats check we can convert all formats from namespace versio
           "type": "string"
         },
         "nextOfKin": {
-          "schema": {
-            "title": "NextOfKin",
-            "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "type": "KinTelephone"
-            }
+          "title": "NextOfKin",
+          "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
           }
         }
       },
@@ -3071,16 +3105,14 @@ exports[`codegen #formats check we can convert all formats from namespace versio
           "type": "string"
         },
         "nextOfKin": {
-          "schema": {
-            "title": "NextOfKin",
-            "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "type": "KinTelephone"
-            }
+          "title": "NextOfKin",
+          "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
           }
         }
       },
@@ -4496,71 +4528,111 @@ exports[`codegen #formats check we can convert all formats from namespace versio
             "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.Address"
           },
           "companyProperties": {
-            "schema": {
-              "title": "CompanyProperties",
-              "description": "An instance of org.acme.hr@1.0.0.CompanyProperties",
-              "type": "object",
-              "propertyNames": {
-                "type": "string"
-              },
-              "additionalProperties": {
-                "type": "string"
-              }
+            "title": "CompanyProperties",
+            "description": "An instance of org.acme.hr@1.0.0.CompanyProperties",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
             }
           },
           "employeeDirectory": {
-            "schema": {
-              "title": "EmployeeDirectory",
-              "description": "An instance of org.acme.hr@1.0.0.EmployeeDirectory",
-              "type": "object",
-              "propertyNames": {
-                "type": "string",
-                "pattern": "/(\\\\d{3}-\\\\d{2}-\\\\d{4})+/"
-              },
-              "additionalProperties": {
-                "$ref": "#/definitions/org.acme.hr@1.0.0.Employee"
-              }
+            "title": "EmployeeDirectory",
+            "description": "An instance of org.acme.hr@1.0.0.EmployeeDirectory",
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "(\\\\d{3}-\\\\d{2}-\\\\d{4})+"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Employee"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Manager"
+                }
+              ]
+            },
+            "$decorators": {
+              "category": [
+                {
+                  "type": "Identifier",
+                  "name": "GeneralCategory",
+                  "array": false
+                }
+              ]
             }
           },
           "employeeTShirtSizes": {
-            "schema": {
-              "title": "EmployeeTShirtSizes",
-              "description": "An instance of org.acme.hr.base@1.0.0.EmployeeTShirtSizes",
-              "type": "object",
-              "propertyNames": {
-                "type": "string",
-                "pattern": "/(\\\\d{3}-\\\\d{2}-\\\\d{4})+/"
-              },
-              "additionalProperties": {
-                "$ref": "#/definitions/org.acme.hr@1.0.0.TShirtSizeType"
-              }
+            "title": "EmployeeTShirtSizes",
+            "description": "An instance of org.acme.hr.base@1.0.0.EmployeeTShirtSizes",
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "(\\\\d{3}-\\\\d{2}-\\\\d{4})+"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.TShirtSizeType"
             }
           },
           "employeeProfiles": {
-            "schema": {
-              "title": "EmployeeProfiles",
-              "description": "An instance of org.acme.hr@1.0.0.EmployeeProfiles",
-              "type": "object",
-              "propertyNames": {
-                "type": "string"
-              },
-              "additionalProperties": {
-                "$ref": "#/definitions/org.acme.hr@1.0.0.Concept"
-              }
+            "title": "EmployeeProfiles",
+            "description": "An instance of org.acme.hr@1.0.0.EmployeeProfiles",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/concerto@1.0.0.Concept"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.Category"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.GeneralCategory"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.State"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.TShirtSizeType"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.Address"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr.base@1.0.0.Level"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Info"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Company"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Department"
+                },
+                {
+                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.LaptopMake"
+                }
+              ]
             }
           },
           "employeeSocialSecurityNumbers": {
-            "schema": {
-              "title": "EmployeeSocialSecurityNumbers",
-              "description": "An instance of org.acme.hr@1.0.0.EmployeeSocialSecurityNumbers",
-              "type": "object",
-              "propertyNames": {
-                "type": "string"
-              },
-              "additionalProperties": {
-                "type": "SSN",
-                "pattern": "/(\\\\d{3}-\\\\d{2}-\\\\d{4})+/"
-              }
+            "title": "EmployeeSocialSecurityNumbers",
+            "description": "An instance of org.acme.hr@1.0.0.EmployeeSocialSecurityNumbers",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "(\\\\d{3}-\\\\d{2}-\\\\d{4})+"
             }
           }
         },
@@ -4702,16 +4774,14 @@ exports[`codegen #formats check we can convert all formats from namespace versio
             "type": "string"
           },
           "nextOfKin": {
-            "schema": {
-              "title": "NextOfKin",
-              "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
-              "type": "object",
-              "propertyNames": {
-                "type": "string"
-              },
-              "additionalProperties": {
-                "type": "KinTelephone"
-              }
+            "title": "NextOfKin",
+            "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
             }
           }
         },
@@ -4808,16 +4878,14 @@ exports[`codegen #formats check we can convert all formats from namespace versio
             "type": "string"
           },
           "nextOfKin": {
-            "schema": {
-              "title": "NextOfKin",
-              "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
-              "type": "object",
-              "propertyNames": {
-                "type": "string"
-              },
-              "additionalProperties": {
-                "type": "KinTelephone"
-              }
+            "title": "NextOfKin",
+            "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
             }
           }
         },
@@ -4906,16 +4974,14 @@ exports[`codegen #formats check we can convert all formats from namespace versio
             "type": "string"
           },
           "nextOfKin": {
-            "schema": {
-              "title": "NextOfKin",
-              "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
-              "type": "object",
-              "propertyNames": {
-                "type": "string"
-              },
-              "additionalProperties": {
-                "type": "KinTelephone"
-              }
+            "title": "NextOfKin",
+            "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
             }
           }
         },
@@ -5017,16 +5083,14 @@ exports[`codegen #formats check we can convert all formats from namespace versio
             "type": "string"
           },
           "nextOfKin": {
-            "schema": {
-              "title": "NextOfKin",
-              "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
-              "type": "object",
-              "propertyNames": {
-                "type": "string"
-              },
-              "additionalProperties": {
-                "type": "KinTelephone"
-              }
+            "title": "NextOfKin",
+            "description": "An instance of org.acme.hr@1.0.0.NextOfKin",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
             }
           }
         },
