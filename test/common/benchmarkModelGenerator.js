@@ -219,6 +219,17 @@ describe('benchmarkModelGenerator', function () {
             });
         });
 
+        for (const [growBy, generateUpToSize] of [['properties', 9000], ['declarations', 9171]]) {
+            it('should count JSON separators when growing by ' + growBy, function () {
+                const generator = new BenchmarkModelGenerator();
+                const { models, metadata } = generator.generateConcertoModels({ generateUpToSize, growBy });
+                const serializedSize = Buffer.byteLength(JSON.stringify(models[0]));
+
+                expect(serializedSize).toEqual(metadata.generatedModelSizeInBytes);
+                expect(serializedSize).toBeLessThanOrEqual(generateUpToSize);
+            });
+        }
+
         it('should throw an error if an unsupported growBy option is used', function () {
             const benchmarkModelGenerator = new BenchmarkModelGenerator();
             benchmarkModelGenerator.should.not.be.null;
