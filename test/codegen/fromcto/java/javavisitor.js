@@ -29,7 +29,7 @@ const Field = require('@accordproject/concerto-core').Field;
 const ModelFile = require('@accordproject/concerto-core').ModelFile;
 const ModelManager = require('@accordproject/concerto-core').ModelManager;
 const RelationshipDeclaration = require('@accordproject/concerto-core').RelationshipDeclaration;
-const FileWriter = require('@accordproject/concerto-util').FileWriter;
+const { FileWriter, InMemoryWriter } = require('@accordproject/concerto-util');
 
 let sandbox = sinon.createSandbox();
 
@@ -846,6 +846,115 @@ describe('JavaVisitor', function () {
 
         it('should return the param as default', () => {
             javaVisit.toJavaType('Penguin').should.deep.equal('Penguin');
+        });
+
+        it('should return boxed wrapper types when boxed is true', () => {
+            javaVisit.toJavaType('Boolean', true).should.deep.equal('Boolean');
+            javaVisit.toJavaType('Double', true).should.deep.equal('Double');
+            javaVisit.toJavaType('Long', true).should.deep.equal('Long');
+            javaVisit.toJavaType('Integer', true).should.deep.equal('Integer');
+            javaVisit.toJavaType('String', true).should.deep.equal('String');
+            javaVisit.toJavaType('DateTime', true).should.deep.equal('java.util.Date');
+            javaVisit.toJavaType('Penguin', true).should.deep.equal('Penguin');
+        });
+    });
+
+    describe('map boxed primitive types and cross-namespace imports', () => {
+        it('should emit boxed wrapper types for primitive and scalar map values', () => {
+            sandbox.restore();
+            process.env.ENABLE_MAP_TYPE = 'true';
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace org.test@1.0.0
+scalar Score extends Integer
+scalar Flag extends Boolean
+scalar Amount extends Double
+scalar BigId extends Long
+map IntMap {
+    o String
+    o Integer
+}
+map LongMap {
+    o String
+    o Long
+}
+map DoubleMap {
+    o String
+    o Double
+}
+map BoolMap {
+    o String
+    o Boolean
+}
+map ScalarIntMap {
+    o String
+    o Score
+}
+map ScalarFlagMap {
+    o String
+    o Flag
+}
+map ScalarAmountMap {
+    o String
+    o Amount
+}
+map ScalarBigIdMap {
+    o String
+    o BigId
+}
+concept Report {
+    o IntMap ints
+    o LongMap longs
+    o DoubleMap doubles
+    o BoolMap bools
+    o ScalarIntMap scalarInts
+    o ScalarFlagMap scalarFlags
+    o ScalarAmountMap scalarAmounts
+    o ScalarBigIdMap scalarBigIds
+}`);
+            const fileWriter = new InMemoryWriter();
+            javaVisit.visit(modelManager, { fileWriter });
+            const reportJava = fileWriter.getFilesInMemory().get('org/test/Report.java');
+
+            reportJava.should.contain('private Map<String, Integer> ints = new HashMap<>();');
+            reportJava.should.contain('private Map<String, Long> longs = new HashMap<>();');
+            reportJava.should.contain('private Map<String, Double> doubles = new HashMap<>();');
+            reportJava.should.contain('private Map<String, Boolean> bools = new HashMap<>();');
+            reportJava.should.contain('private Map<String, Integer> scalarInts = new HashMap<>();');
+            reportJava.should.contain('private Map<String, Boolean> scalarFlags = new HashMap<>();');
+            reportJava.should.contain('private Map<String, Double> scalarAmounts = new HashMap<>();');
+            reportJava.should.contain('private Map<String, Long> scalarBigIds = new HashMap<>();');
+            reportJava.should.contain('public Map<String, Integer> getInts() {');
+            reportJava.should.contain('public void setInts(Map<String, Integer> ints) {');
+            reportJava.should.not.contain('Map<String, int>');
+            reportJava.should.not.contain('Map<String, long>');
+            reportJava.should.not.contain('Map<String, double>');
+            reportJava.should.not.contain('Map<String, boolean>');
+        });
+
+        it('should import map member types from their declaring namespace', () => {
+            sandbox.restore();
+            process.env.ENABLE_MAP_TYPE = 'true';
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace org.other@1.0.0
+concept ExternalItem {
+    o String label
+}`);
+            modelManager.addCTOModel(`namespace org.test@1.0.0
+import org.other@1.0.0.{ ExternalItem }
+map ItemMap {
+    o String
+    o ExternalItem
+}
+concept Container {
+    o ItemMap items
+}`);
+            const fileWriter = new InMemoryWriter();
+            javaVisit.visit(modelManager, { fileWriter });
+            const containerJava = fileWriter.getFilesInMemory().get('org/test/Container.java');
+
+            containerJava.should.contain('import org.other.ExternalItem;');
+            containerJava.should.not.contain('import org.test.ExternalItem;');
+            containerJava.should.contain('private Map<String, ExternalItem> items = new HashMap<>();');
         });
     });
 });
