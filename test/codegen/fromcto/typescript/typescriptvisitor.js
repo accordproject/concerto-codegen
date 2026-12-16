@@ -492,6 +492,57 @@ describe('TypescriptVisitor', function () {
             param.fileWriter.closeFile.calledOnce.should.be.ok;
 
         });
+
+        it('should write lines for aliased enum, scalar, and map imports without an I prefix', () => {
+            const mm = new ModelManager();
+            mm.addCTOModel(`namespace org.base@1.0.0
+                enum Color { o RED o GREEN }
+                scalar Code extends String
+                map CodeMap { o Code o String }
+                concept Item { o String id }`, 'base.cto');
+            mm.addCTOModel(`namespace org.app@1.0.0
+                import org.base@1.0.0.{Color as BaseColor, Code as BaseCode, CodeMap as BaseCodeMap, Item as BaseItem}
+                concept Box {
+                    o BaseColor color
+                    o BaseCode code
+                    o BaseCodeMap codes
+                    o BaseItem item
+                }`, 'app.cto');
+
+            const appFile = mm.getModelFile('org.app@1.0.0');
+            typescriptVisitor.visitModelFile(appFile, param);
+
+            param.fileWriter.writeLine.calledWith(
+                0,
+                'import {Color as BaseColor,Code as BaseCode,CodeMap as BaseCodeMap,IItem as IBaseItem} from \'./org.base@1.0.0\';'
+            ).should.be.ok;
+            param.fileWriter.writeLine.calledWith(1, 'color: BaseColor;').should.be.ok;
+            param.fileWriter.writeLine.calledWith(1, 'code: BaseCode;').should.be.ok;
+            param.fileWriter.writeLine.calledWith(1, 'codes: BaseCodeMap;').should.be.ok;
+            param.fileWriter.writeLine.calledWith(1, 'item: IBaseItem;').should.be.ok;
+        });
+
+        it('should resolve aliased imports used as map key and value types', () => {
+            const mm = new ModelManager();
+            mm.addCTOModel(`namespace org.base@1.0.0
+                scalar Code extends String
+                enum Color { o RED o GREEN }
+                concept Item { o String id }`, 'base.cto');
+            mm.addCTOModel(`namespace org.app@1.0.0
+                import org.base@1.0.0.{Code as BaseCode, Color as BaseColor, Item as BaseItem}
+                map ItemMap { o BaseCode o BaseItem }
+                map ColorMap { o String o BaseColor }`, 'app.cto');
+
+            const appFile = mm.getModelFile('org.app@1.0.0');
+            typescriptVisitor.visitModelFile(appFile, param);
+
+            param.fileWriter.writeLine.calledWith(
+                0,
+                'import {Code as BaseCode,IItem as IBaseItem,Color as BaseColor} from \'./org.base@1.0.0\';'
+            ).should.be.ok;
+            param.fileWriter.writeLine.calledWith(0, 'export type ItemMap = Map<BaseCode, IBaseItem>;\n').should.be.ok;
+            param.fileWriter.writeLine.calledWith(0, 'export type ColorMap = Map<string, BaseColor>;\n').should.be.ok;
+        });
     });
 
     describe('visitEnumDeclaration', () => {
