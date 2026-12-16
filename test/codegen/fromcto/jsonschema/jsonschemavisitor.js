@@ -868,5 +868,172 @@ concept Account {
             expect(schema.required).to.not.include('balance');
             expect(schema.required).to.not.include('active');
         });
+        it('does not emit additionalProperties by default', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(MODEL_WITH_DEFAULTS);
+            const visitor = new JSONSchemaVisitor();
+
+            const schema = modelManager.accept(visitor, {
+                rootType: 'test.options@1.0.0.Account',
+            });
+
+            expect(schema).to.not.have.property('additionalProperties');
+        });
+        it('does not emit additionalProperties when the option is false', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(MODEL_WITH_DEFAULTS);
+            const visitor = new JSONSchemaVisitor();
+
+            const schema = modelManager.accept(visitor, {
+                rootType: 'test.options@1.0.0.Account',
+                additionalPropertiesFalse: false,
+            });
+
+            expect(schema).to.not.have.property('additionalProperties');
+        });
+        it('emits additionalProperties false when the option is true', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(MODEL_WITH_DEFAULTS);
+            const visitor = new JSONSchemaVisitor();
+
+            const schema = modelManager.accept(visitor, {
+                rootType: 'test.options@1.0.0.Account',
+                additionalPropertiesFalse: true,
+            });
+
+            expect(schema.additionalProperties).to.equal(false);
+            expect(
+                schema.definitions['test.options@1.0.0.Account'].additionalProperties
+            ).to.equal(false);
+        });
+        it('emits additionalProperties false on nested inline objects', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(MODEL_SIMPLE);
+            const visitor = new JSONSchemaVisitor();
+
+            const schema = modelManager.accept(visitor, {
+                rootType: 'test@1.0.0.MyRequest',
+                inlineTypes: true,
+                additionalPropertiesFalse: true,
+            });
+
+            expect(schema.additionalProperties).to.equal(false);
+            expect(schema.properties.money.additionalProperties).to.equal(false);
+            expect(schema.properties.money.$ref).to.be.undefined;
+        });
+        it('preserves map value schemas when additionalPropertiesFalse is true', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(MODEL_MAP_STRING);
+            const visitor = new JSONSchemaVisitor();
+
+            const schema = modelManager.accept(visitor, {
+                rootType: 'test@1.0.0.Foo',
+                additionalPropertiesFalse: true,
+            });
+
+            expect(schema.additionalProperties).to.equal(false);
+            expect(
+                schema.properties.dictionary.schema.additionalProperties
+            ).to.deep.equal({ type: 'string' });
+        });
+        it('emits additionalProperties false on deeply nested objects and array items', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+                namespace test.nested@1.0.0
+
+                concept Address {
+                    o String city
+                }
+
+                concept Person {
+                    o Address address
+                }
+
+                concept Company {
+                    o Person[] employees
+                }
+            `);
+
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, {
+                rootType: 'test.nested@1.0.0.Company',
+                inlineTypes: true,
+                additionalPropertiesFalse: true,
+            });
+
+            expect(schema.additionalProperties).to.equal(false);
+
+            const employees = schema.properties.employees;
+
+            expect(employees.type).to.equal('array');
+            expect(employees).to.not.have.property('additionalProperties');
+            expect(employees.items.additionalProperties).to.equal(false);
+            expect(
+                employees.items.properties.address.additionalProperties
+            ).to.equal(false);
+        });
+        it('emits additionalProperties false for different class declarations', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+                namespace test.classes@1.0.0
+
+                concept Details {
+                    o String name
+                }
+
+                asset Product identified by id {
+                    o String id
+                }
+
+                transaction Purchase {
+                    o String productId
+                }
+
+                event Purchased {
+                    o String productId
+                }
+            `);
+
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, {
+                additionalPropertiesFalse: true,
+            });
+
+            ['Details', 'Product', 'Purchase', 'Purchased'].forEach((name) => {
+                expect(
+                    schema.definitions[`test.classes@1.0.0.${name}`].additionalProperties
+                ).to.equal(false);
+            });
+        });
+        it('rejects unexpected properties when additionalPropertiesFalse is true', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(MODEL_WITH_DEFAULTS);
+            const visitor = new JSONSchemaVisitor();
+
+            const schema = modelManager.accept(visitor, {
+                rootType: 'test.options@1.0.0.Account',
+                additionalPropertiesFalse: true,
+            });
+
+            const ajv = new Ajv({ strict: false });
+            const validate = ajv.compile(schema);
+
+            const valid = {
+                $class: 'test.options@1.0.0.Account',
+                name: 'Alice',
+                currency: 'USD',
+                balance: 100,
+                active: true,
+            };
+
+            expect(validate(valid)).to.equal(true);
+
+            const invalid = {
+                ...valid,
+                unexpectedProperty: 'not allowed',
+            };
+
+            expect(validate(invalid)).to.equal(false);
+        });
     });
 });
