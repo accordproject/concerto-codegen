@@ -24,9 +24,14 @@ export = JSONSchemaVisitor;
  * caller's input may legitimately omit fields that the model provides a
  * default for. Applies to both class properties and the `$class` tag.
  *
- * Both options default to `false` (preserving historical behavior).
+ * Set `additionalPropertiesFalse` to `true` to emit
+ * `additionalProperties: false` on generated class object schemas,
+ * including nested inline class schemas. Map value schemas are
+ * preserved.
  *
- * The meta schema used is http://json-schema.org/draft-07/schema#
+ * By default, `includeTypeTag` is `true`, while
+ * `defaultsAreOptional` and `additionalPropertiesFalse` are `false`,
+ * preserving historical behavior.
  *
  * @private
  * @class
