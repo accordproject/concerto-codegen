@@ -140,4 +140,30 @@ describe('verification', function () {
             }`);
         await verifyProtobufCompiles(modelManager);
     });
+
+    const runCrossNamespaceTest = PROTOC_SKIP_REASON ? it.skip : it;
+    runCrossNamespaceTest('generated Protobuf with types from another namespace compiles with protoc', async function () {
+        const modelManager = new ModelManager();
+        modelManager.addCTOModel(`namespace org.example.base@1.0.0
+            concept Address { o String city }
+            enum Color { o RED o BLUE }
+            map Addresses { o String o Address }
+            abstract concept Shape {}
+            concept Circle extends Shape { o Double radius }
+            concept Square extends Shape { o Double side }`);
+        modelManager.addCTOModel(`namespace org.example.app@1.0.0
+            import concerto.decorator@1.0.0.Decorator
+            import org.example.base@1.0.0.{Address, Color, Addresses, Shape}
+            concept Label extends Decorator { o String text }
+            map Colors { o String o Color }
+            concept Order {
+                o Address address
+                o Address[] previousAddresses
+                o Color color optional
+                o Shape shape
+                o Addresses addresses
+                o Colors colors
+            }`);
+        await verifyProtobufCompiles(modelManager);
+    });
 });
