@@ -1170,13 +1170,13 @@ type ChangeOfAddress struct {
 exports[`codegen #formats check we can convert all formats from namespace versioned CTO, format 'graphql' 1`] = `
 {
   "key": "model.gql",
-  "value": "directive @example on OBJECT | FIELD_DEFINITION
-directive @usedBy on OBJECT | FIELD_DEFINITION
-directive @pii(false: String) on OBJECT | FIELD_DEFINITION
-directive @description on OBJECT | FIELD_DEFINITION
-directive @category on OBJECT | FIELD_DEFINITION
-directive @resource on OBJECT | FIELD_DEFINITION
-directive @test on OBJECT | FIELD_DEFINITION
+  "value": "directive @example on OBJECT | FIELD_DEFINITION | ENUM
+directive @usedBy on OBJECT | FIELD_DEFINITION | ENUM
+directive @pii(false: String) on OBJECT | FIELD_DEFINITION | ENUM
+directive @description on OBJECT | FIELD_DEFINITION | ENUM
+directive @category on OBJECT | FIELD_DEFINITION | ENUM
+directive @resource on OBJECT | FIELD_DEFINITION | ENUM
+directive @test on OBJECT | FIELD_DEFINITION | ENUM
 scalar DateTime
 # namespace org.acme.hr.base@1.0.0
 type Category {
