@@ -426,6 +426,44 @@ arrayRef: String) on OBJECT | FIELD_DEFINITION`]);
         });
     });
 
+    describe('namespaces', () => {
+        it('should write fully qualified names that graphql-js accepts', () => {
+            const lines = [];
+            const fileWriter = {
+                openFile: () => {},
+                closeFile: () => {},
+                writeLine: (indent, line) => lines.push(line),
+                writeBeforeLine: (indent, line) => lines.unshift(line),
+            };
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+namespace org.acme@1.0.0
+
+enum Size {
+  o SMALL
+  o LARGE
+}
+
+concept Address {
+  o String street
+}
+
+concept Person {
+  o Address address
+  o Address[] previousAddresses optional
+  o Size size
+}
+`);
+            new GraphQLVisitor(true).visit(modelManager, { fileWriter });
+
+            const sdl = lines.join('\n');
+            sdl.should.contain('type org_acme_1_0_0_Person {');
+            sdl.should.contain('address: org_acme_1_0_0_Address!');
+            sdl.should.contain('enum org_acme_1_0_0_Size {');
+            (() => buildSchema(sdl)).should.not.throw();
+        });
+    });
+
     describe('names with $', () => {
         // $ is not legal in GraphQL names, whatever kind of element it is in
         const MODEL_WITH_DOLLARS = `
