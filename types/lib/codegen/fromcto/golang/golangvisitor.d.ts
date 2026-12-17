@@ -84,6 +84,13 @@ declare class GoLangVisitor {
      */
     private containsDateTimeField;
     /**
+     * Resolves the key and value types for a map field, unwrapping scalar declarations.
+     * @param {Field} field - the map field
+     * @return {Object|null} the resolved key and value types, or null if map declaration not found
+     * @private
+     */
+    private resolveMapTypes;
+    /**
      * Converts a Concerto type to a Go Lang type. Primitive types are converted
      * everything else is passed through unchanged.
      * @param {string} type  - the concerto type

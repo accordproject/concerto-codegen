@@ -94,6 +94,50 @@ declare class RustVisitor {
      */
     private visitMapDeclaration;
     /**
+     * Resolves the Rust type of a map key or value, unwrapping scalars
+     * to their underlying primitive since scalars are not emitted.
+     * @param {MapDeclaration} mapDeclaration - the owning map declaration
+     * @param {Object} entry - the map key or value type
+     * @return {string} the corresponding type in Rust
+     * @private
+     */
+    private toRustMapEntryType;
+    /**
+     * Lists the subclasses that become variants of a declaration's union enum.
+     * Subclasses from other model files are left out because the enum is
+     * written into the declaring file, which cannot reference them.
+     * @param {Declaration} declaration - the declaration that may have a union
+     * @return {Declaration[]} the subclasses that are union variants
+     * @private
+     */
+    private unionSubclasses;
+    /**
+     * Determines whether a property is emitted as a `<Type>Union` enum.
+     * Relationships never are: they are written as the plain named type.
+     * @param {Property} property - the property to check
+     * @param {boolean} [flatten] - the flattenSubclassesToUnion parameter
+     * @return {boolean} true if the property type is a union enum
+     * @private
+     */
+    private usesUnion;
+    /**
+     * Determines whether a non-array property refers back to its declaring
+     * class, directly or through other classes, which makes the Rust struct
+     * infinitely sized unless the property is boxed. Every traversed property
+     * follows the same union rules as the generated field, because a union
+     * enum holds a variant for each local subclass, and for the type itself
+     * unless it is abstract. The walk is iterative so deep models cannot
+     * exhaust the call stack.
+     * @param {Property} property - the property to check
+     * @param {boolean} [flatten] - the flattenSubclassesToUnion parameter
+     * @param {ClassDeclaration} [emittingClass] - the class whose struct holds
+     * the property; inherited properties are written into every subclass, so
+     * this can differ from the property's declaring class
+     * @return {boolean} true if the property type reaches the emitting class
+     * @private
+     */
+    private isRecursive;
+    /**
      * Visitor design pattern
      * @param {RelationshipDeclaration} relationshipDeclaration - the object being visited
      * @param {Object} parameters - the parameter

@@ -30,6 +30,20 @@ declare class PlantUMLVisitor extends DiagramVisitor {
      * @param {Object} parameters  - the parameter
      * @protected
      */
+    protected visitEventDeclaration(classDeclaration: ClassDeclaration, parameters: any): void;
+    /**
+     * Visitor design pattern
+     * @param {ScalarDeclaration} scalarDeclaration - the object being visited
+     * @param {Object} parameters  - the parameter
+     * @protected
+     */
+    protected visitScalarDeclaration(scalarDeclaration: ScalarDeclaration, parameters: any): void;
+    /**
+     * Visitor design pattern
+     * @param {ClassDeclaration} classDeclaration - the object being visited
+     * @param {Object} parameters  - the parameter
+     * @protected
+     */
     protected visitEnumDeclaration(classDeclaration: ClassDeclaration, parameters: any): void;
     /**
      * Visitor design pattern
