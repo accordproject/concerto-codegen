@@ -1199,7 +1199,7 @@ enum TShirtSizeType {
    LARGE
 }
 type EmployeeTShirtSizes {
-   key: SSN
+   key: String
    value: TShirtSizeType
 }
 type Address {
@@ -1210,7 +1210,7 @@ type Address {
    country: String!
 }
 enum Level {
-   _: Boolean
+   _
 }
 # namespace org.acme.hr@1.0.0
 type pii @example @usedBy {
@@ -1226,22 +1226,22 @@ type CompanyProperties {
 }
 type EmployeeLoginTimes {
    key: String
-   value: Time
+   value: DateTime
 }
 type EmployeeSocialSecurityNumbers {
    key: String
-   value: SSN
+   value: String
 }
 type NextOfKin {
-   key: KinName
-   value: KinTelephone
+   key: String
+   value: String
 }
 type EmployeeProfiles {
    key: String
    value: Concept
 }
 type EmployeeDirectory {
-   key: SSN
+   key: String
    value: Employee
 }
 type Company @description {

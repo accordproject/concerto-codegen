@@ -253,6 +253,26 @@ describe('GraphQLVisitor', function () {
             acceptSpy.withArgs(graphQLVisitor, param).calledTwice.should.be.ok;
         });
 
+        it('should write a placeholder value for an enum with no values', () => {
+            let param = {
+                fileWriter: mockFileWriter
+            };
+
+            let mockClassDeclaration = sinon.createStubInstance(ClassDeclaration);
+            mockClassDeclaration.isClassDeclaration.returns(true);
+            mockClassDeclaration.getName.returns('Level');
+            mockClassDeclaration.isEnum.returns(true);
+            mockClassDeclaration.getFullyQualifiedName.returns('org.acme.Level');
+            mockClassDeclaration.getProperties.returns([]);
+
+            graphQLVisitor.visitClassDeclaration(mockClassDeclaration, param);
+
+            param.fileWriter.writeLine.callCount.should.deep.equal(3);
+            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([0, 'enum Level {']);
+            param.fileWriter.writeLine.getCall(1).args.should.deep.equal([1, '_']);
+            param.fileWriter.writeLine.getCall(2).args.should.deep.equal([0, '}']);
+        });
+
         it('should write the class declaration for a class (namespaces)', () => {
             let acceptSpy = sinon.spy();
 
@@ -503,7 +523,7 @@ asset It$em identified by id {
             (() => buildSchema(sdl)).should.not.throw();
         });
 
-        it('should replace $ in the name of a non-primitive map key', () => {
+        it('should write a scalar map key with a $ in its name as the type it extends', () => {
             const lines = generate(`
 namespace test@1.0.0
 
@@ -520,10 +540,54 @@ concept Holder {
 `);
 
             lines.should.include('type Ke_yMap {');
-            lines.map((line) => line.trim()).should.include('key: Ke_y');
+            lines.map((line) => line.trim()).should.include('key: String');
             lines.join('\n').should.not.contain('$');
-            // The SDL is not validated with graphql-js here: scalar declarations are
-            // not written yet, so a scalar key is an unknown type (see #248).
+            (() => buildSchema(lines.join('\n'))).should.not.throw();
+        });
+
+        it('should write the keys and values of maps as the types their scalars extend', () => {
+            const lines = generate(`
+namespace test@1.0.0
+
+scalar SSN extends String
+scalar Time extends DateTime
+scalar Count extends Integer
+
+map LoginTimes {
+  o SSN
+  o Time
+}
+
+map Counts {
+  o String
+  o Count
+}
+
+concept Holder {
+  o LoginTimes logins
+  o Counts counts
+}
+`);
+
+            const trimmed = lines.map((line) => line.trim());
+            trimmed.should.include('key: String');
+            trimmed.should.include('value: DateTime');
+            trimmed.should.include('value: Int');
+            (() => buildSchema(lines.join('\n'))).should.not.throw();
+        });
+
+        it('should write an enum with no values that graphql-js accepts', () => {
+            const lines = generate(`
+namespace test@1.0.0
+
+enum Level {}
+
+concept Employee {
+  o Level level
+}
+`);
+
+            (() => buildSchema(lines.join('\n'))).should.not.throw();
         });
     });
 });
