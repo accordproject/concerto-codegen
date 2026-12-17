@@ -29,6 +29,20 @@ chai.should();
 chai.use(require('chai-as-promised'));
 chai.use(require('chai-things'));
 
+describe('DirectedGraph', function() {
+    it('returns false when the source vertex is missing', function() {
+        const graph = new DirectedGraph();
+        expect(graph.hasEdge('source', 'target')).toBe(false);
+
+        graph.addVertex('target');
+        expect(graph.hasEdge('source', 'target')).toBe(false);
+        expect(graph.hasEdge('target', 'source')).toBe(false);
+
+        graph.addEdge('source', 'target');
+        expect(graph.hasEdge('source', 'target')).toBe(true);
+    });
+});
+
 describe('graph', function() {
     let modelManager = null;
 
