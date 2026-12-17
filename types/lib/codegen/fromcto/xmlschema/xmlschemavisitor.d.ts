@@ -62,6 +62,7 @@ declare class XmlSchemaVisitor {
      * Visitor design pattern
      * @param {Field} field - the object being visited
      * @param {Object} parameters  - the parameter
+     * @param {boolean} [isOptional] - whether the property is optional, defaults to field.isOptional()
      * @return {Object} the result of visiting or null
      * @private
      */
@@ -83,6 +84,15 @@ declare class XmlSchemaVisitor {
      */
     private visitRelationship;
     /**
+     * Returns the minOccurs and maxOccurs attributes for the element of a property.
+     * Optional properties may be omitted, so they always have minOccurs="0".
+     * @param {Property} property - the field or relationship
+     * @param {boolean} isOptional - whether the property is optional
+     * @returns {string} the occurrence attributes, or an empty string to use the XSD defaults
+     * @private
+     */
+    private toOccurs;
+    /**
      * The names of elements in XSD must conform to https://www.w3.org/TR/REC-xml/#NT-Name
      * For example, you cannot use a $ in an NCName.
      * @param {string} name the name to convert to a valid NCName
@@ -93,8 +103,7 @@ declare class XmlSchemaVisitor {
      * Converts a Concerto type to a XML Schema type. Primitive types are converted
      * everything else is passed through unchanged.
      * @param {string} type  - the fully qualified concerto type name
-     * @param {Object} mapElement  - the mapElement representing either the Key or Value of a MapDeclaration
-     * @param {MapDeclaration} mapDeclaration  - the object representing a MapDeclaration
+     * @param {MapDeclaration} [mapDeclaration]  - the MapDeclaration used to resolve a type that is not fully qualified
      * @return {string} the corresponding type in XML Schema
      * @private
      */

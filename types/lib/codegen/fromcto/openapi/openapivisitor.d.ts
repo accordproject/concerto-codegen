@@ -34,6 +34,14 @@ declare class OpenApiVisitor {
      */
     private visitModelManager;
     /**
+     * Renames the $decorators key that JSONSchemaVisitor adds to type and
+     * property schemas, because Open API 3.0 schema objects only allow
+     * extension keys that start with x-.
+     * @param {Object} definitions - the JSON schema definitions, changed in place
+     * @private
+     */
+    private renameDecorators;
+    /**
      * Visitor design pattern
      * @param {ModelFile} modelFile - the object being visited
      * @param {Object} parameters  - the parameter
