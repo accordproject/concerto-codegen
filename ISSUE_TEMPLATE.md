@@ -23,11 +23,11 @@
 ## Existing issues
 <!-- Have you searched for any existing issues or are there any similar issues that you've found? -->
 - [ ] [Stack Overflow issues](http://stackoverflow.com/tags/concerto)
-- [ ] [GitHub Issues](https://github.com/accordproject/concerto/issues)
+- [ ] [GitHub Issues](https://github.com/accordproject/concerto-codegen/issues)
 
 <!-- please include any links to issues here -->
 
-## Context
+## Impact
 <!--- How has this bug affected you? What were you trying to accomplish? -->
 
 ## Your Environment
