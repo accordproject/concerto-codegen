@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const { dir } = require('tmp-promise');
 
+const { ModelManager } = require('@accordproject/concerto-core');
 const { FileWriter } = require('@accordproject/concerto-util');
 const TypescriptVisitor = require('../../lib/codegen/fromcto/typescript/typescriptvisitor.js');
 
@@ -94,5 +95,27 @@ describe('verification', function () {
             const modelManager = createModelManager(testCase);
             await verifyTypescriptCompiles(modelManager, testCase.visitorOptions || {});
         });
+    });
+
+    it('generated TypeScript with aliased enum, scalar, and map imports compiles with tsc', async function () {
+        const modelManager = new ModelManager();
+        modelManager.addCTOModel(`namespace org.base@1.0.0
+            enum Color { o RED o GREEN }
+            scalar Code extends String
+            concept Item { o String id }
+            map CodeMap { o Code o Item }`, 'base.cto');
+        modelManager.addCTOModel(`namespace org.app@1.0.0
+            import org.base@1.0.0.{Color as BaseColor, Code as BaseCode, CodeMap as BaseCodeMap, Item as BaseItem}
+            map LocalItemMap { o BaseCode o BaseItem }
+            map LocalColorMap { o String o BaseColor }
+            concept Box extends BaseItem {
+                o BaseColor color
+                o BaseCode code optional
+                o BaseCodeMap codes
+                o LocalItemMap localItems
+                o LocalColorMap localColors
+            }`, 'app.cto');
+
+        await verifyTypescriptCompiles(modelManager);
     });
 });
