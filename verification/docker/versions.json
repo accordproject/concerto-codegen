@@ -20,7 +20,7 @@
     },
     "jars": {
         "jacksonAnnotations": "2.17.2",
-        "avroTools": "1.12.0",
+        "avroTools": "1.12.2",
         "plantuml": "1.2024.7"
     },
     "cargo": {
