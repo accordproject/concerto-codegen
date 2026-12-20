@@ -416,13 +416,42 @@ describe('GraphQLVisitor', function () {
             const modelManager = new ModelManager();
             modelManager.addCTOModel(MODEL_WITH_DECORATORS);
             graphQLVisitor.visit(modelManager, param);
-            param.fileWriter.writeBeforeLine.getCall(0).args.should.deep.equal([0, 'directive @single on OBJECT | FIELD_DEFINITION']);
+            param.fileWriter.writeBeforeLine.getCall(0).args.should.deep.equal([0, 'directive @single on OBJECT | FIELD_DEFINITION | ENUM']);
             param.fileWriter.writeBeforeLine.getCall(1).args.should.deep.equal([0, `directive @role(boolean: Boolean
 string: String
 int: Int
 float: Float
 ref: String
-arrayRef: String) on OBJECT | FIELD_DEFINITION`]);
+arrayRef: String) on OBJECT | FIELD_DEFINITION | ENUM`]);
+        });
+
+        it('should declare directives that can be placed on an enum', () => {
+            const lines = [];
+            const fileWriter = {
+                openFile: () => {},
+                closeFile: () => {},
+                writeLine: (indent, line) => lines.push(line),
+                writeBeforeLine: (indent, line) => lines.unshift(line),
+            };
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+namespace test@1.0.0
+
+@category
+enum Department {
+  o HR
+  o IT
+}
+
+concept Employee {
+  o Department department
+}
+`);
+            graphQLVisitor.visit(modelManager, { fileWriter });
+
+            const sdl = lines.join('\n');
+            sdl.should.contain('enum Department @category {');
+            (() => buildSchema(sdl)).should.not.throw();
         });
     });
 
