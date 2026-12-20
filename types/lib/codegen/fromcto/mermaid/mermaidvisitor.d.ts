@@ -26,6 +26,13 @@ declare class MermaidVisitor extends DiagramVisitor {
     protected visitClassDeclaration(classDeclaration: ClassDeclaration, parameters: any, type?: string): void;
     /**
      * Visitor design pattern
+     * @param {ScalarDeclaration} scalarDeclaration - the object being visited
+     * @param {Object} parameters  - the parameter
+     * @protected
+     */
+    protected visitScalarDeclaration(scalarDeclaration: ScalarDeclaration, parameters: any): void;
+    /**
+     * Visitor design pattern
      * @param {RelationshipDeclaration} relationship - the object being visited
      * @param {Object} parameters  - the parameter
      * @protected
