@@ -23,6 +23,8 @@ chai.should();
 
 const FileWriter = require('@accordproject/concerto-util').FileWriter;
 const ModelManager = require('@accordproject/concerto-core').ModelManager;
+const Factory = require('@accordproject/concerto-core').Factory;
+const Serializer = require('@accordproject/concerto-core').Serializer;
 const JSONSchemaVisitor = require('../../../../lib/codegen/fromcto/jsonschema/jsonschemavisitor.js');
 const RecursionDetectionVisitor = require('../../../../lib/codegen/fromcto/jsonschema/recursionvisitor.js');
 
@@ -1034,6 +1036,198 @@ concept Account {
             };
 
             expect(validate(invalid)).to.equal(false);
+        });
+        it('includes timestamp in closed transaction and event schemas', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+                namespace test.system@1.0.0
+
+                transaction Purchase {
+                    o String productId
+                }
+
+                event Purchased {
+                    o String productId
+                }
+            `);
+
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, {
+                additionalPropertiesFalse: true,
+            });
+
+            ['Purchase', 'Purchased'].forEach((name) => {
+                const definition =
+                    schema.definitions[`test.system@1.0.0.${name}`];
+
+                expect(definition.additionalProperties).to.equal(false);
+                expect(definition.properties).to.have.property('$timestamp');
+                expect(definition.properties.$timestamp.type).to.equal('string');
+            });
+        });
+        it('preserves system property filtering by default', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+                namespace test.system@1.0.0
+
+                transaction Purchase {
+                    o String productId
+                }
+            `);
+
+            const visitor = new JSONSchemaVisitor();
+
+            [undefined, false].forEach((option) => {
+                const schema = modelManager.accept(visitor, {
+                    rootType: 'test.system@1.0.0.Purchase',
+                    additionalPropertiesFalse: option,
+                });
+
+                expect(schema.properties).to.not.have.property('$timestamp');
+                expect(schema.properties).to.not.have.property('$identifier');
+                expect(schema).to.not.have.property('additionalProperties');
+            });
+        });
+        it('does not add a system identifier to explicitly identified concepts', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+                namespace test.system@1.0.0
+
+                concept Product identified by productId {
+                    o String productId
+                    o String name
+                }
+            `);
+
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, {
+                rootType: 'test.system@1.0.0.Product',
+                additionalPropertiesFalse: true,
+            });
+
+            expect(schema.properties).to.have.property('productId');
+            expect(schema.properties).to.not.have.property('$identifier');
+            expect(schema.properties).to.not.have.property('$timestamp');
+            expect(schema.required).to.include('productId');
+        });
+        it('includes system identifiers in closed schemas for system identified concepts', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+                namespace test.system@1.0.0
+
+                concept Product identified {
+                    o String name
+                }
+            `);
+
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, {
+                rootType: 'test.system@1.0.0.Product',
+                additionalPropertiesFalse: true,
+            });
+
+            expect(schema.additionalProperties).to.equal(false);
+            expect(schema.properties).to.have.property('$identifier');
+            expect(schema.properties.$identifier.type).to.equal('string');
+            expect(schema.required).to.include('$identifier');
+
+            const ajv = new Ajv({ strict: false });
+            const validate = ajv.compile(schema);
+
+            const valid = {
+                $class: 'test.system@1.0.0.Product',
+                $identifier: 'P001',
+                name: 'Laptop',
+            };
+
+            expect(validate(valid)).to.equal(true);
+
+            expect(validate({
+                ...valid,
+                unexpected: 'value',
+            })).to.equal(false);
+
+            expect(validate({
+                ...valid,
+                $unknown: 'value',
+            })).to.equal(false);
+
+            expect(validate({
+                $class: 'test.system@1.0.0.Product',
+                name: 'Laptop',
+            })).to.equal(false);
+        });
+        it('validates serialized Concerto objects against closed schemas', () => {
+            const modelManager = new ModelManager();
+
+            modelManager.addCTOModel(`
+                namespace test.system@1.0.0
+
+                concept ExplicitProduct identified by productId {
+                    o String productId
+                    o String name
+                }
+
+                concept SystemProduct identified {
+                    o String name
+                }
+
+                transaction Purchase {
+                    o String productId
+                }
+
+                event Purchased {
+                    o String productId
+                }
+            `);
+
+            const factory = new Factory(modelManager);
+            const serializer = new Serializer(factory, modelManager);
+
+            const samples = [
+                {
+                    $class: 'test.system@1.0.0.ExplicitProduct',
+                    productId: 'P001',
+                    name: 'Laptop',
+                },
+                {
+                    $class: 'test.system@1.0.0.SystemProduct',
+                    $identifier: 'P002',
+                    name: 'Phone',
+                },
+                {
+                    $class: 'test.system@1.0.0.Purchase',
+                    productId: 'P001',
+                    $timestamp: '2026-01-01T10:00:00Z',
+                },
+                {
+                    $class: 'test.system@1.0.0.Purchased',
+                    productId: 'P001',
+                    $timestamp: '2026-01-01T10:00:00Z',
+                },
+            ];
+
+            samples.forEach((sample) => {
+                const visitor = new JSONSchemaVisitor();
+
+                const schema = modelManager.accept(visitor, {
+                    rootType: sample.$class,
+                    additionalPropertiesFalse: true,
+                });
+
+                const resource = serializer.fromJSON(sample);
+                const serialized = serializer.toJSON(resource);
+
+                const ajv = new Ajv({ strict: false });
+                const validate = ajv.compile(schema);
+
+                expect(validate(serialized)).to.equal(true);
+
+                expect(validate({
+                    ...serialized,
+                    unexpected: 'value',
+                })).to.equal(false);
+            });
         });
     });
 });
