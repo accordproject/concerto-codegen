@@ -134,6 +134,48 @@ describe('ProtobufVisitor', function () {
                 namespace: 'org.accordproject.address@1.0.0'
             }]).should.deep.equal(['org.accordproject.address.v1_0_0.proto']);
         });
+
+        it('should not import the Concerto system namespaces, which are not generated', () => {
+            protobufVisitor.createImportLineStrings([
+                { namespace: 'concerto@1.0.0' },
+                { namespace: 'concerto.decorator@1.0.0' },
+                { namespace: 'org.accordproject.address@1.0.0' },
+            ]).should.deep.equal(['org.accordproject.address.v1_0_0.proto']);
+        });
+    });
+
+    describe('types from other namespaces', () => {
+        it('should qualify message, enum and map value types with the package of their namespace', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace org.example.base@1.0.0
+                concept Address { o String city }
+                enum Color { o RED o BLUE }
+                map Addresses { o String o Address }
+                abstract concept Shape {}
+                concept Circle extends Shape { o Double radius }`);
+            modelManager.addCTOModel(`namespace org.example.app@1.0.0
+                import org.example.base@1.0.0.{Address, Color, Addresses, Shape}
+                concept Local { o String name }
+                map Colors { o String o Color }
+                concept Order {
+                    o Address address
+                    o Color color
+                    o Shape shape
+                    o Local local
+                    o Addresses addresses
+                    o Colors colors
+                }`);
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(protobufVisitor, { fileWriter });
+            const proto = fileWriter.getFilesInMemory().get('org.example.app.v1_0_0.proto');
+
+            proto.should.contain('  org.example.base.v1_0_0.Address address = 1;');
+            proto.should.contain('  map<string, org.example.base.v1_0_0.Address> addresses = 2;');
+            proto.should.contain('  org.example.base.v1_0_0.Color color = 3;');
+            proto.should.contain('  map<string, org.example.base.v1_0_0.Color> colors = 4;');
+            proto.should.contain('  Local local = 5;');
+            proto.should.contain('  org.example.base.v1_0_0._Subclasses_of_class_Shape shape = 6;');
+        });
     });
 
     describe('visitModelFile', () => {
