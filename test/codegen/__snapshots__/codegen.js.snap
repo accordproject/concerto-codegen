@@ -7375,7 +7375,13 @@ xmlns:concerto="concerto"
 <xs:element name="EmployeeTShirtSizes" type="org.acme.hr.base:EmployeeTShirtSizes"/>
 <xs:complexType name="EmployeeTShirtSizesEntryType">
    <xs:sequence>
-      <xs:element name="key" type="xs:string"/>
+      <xs:element name="key">
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:pattern value="[\\s\\S]*([0-9]{3}-[0-9]{2}-[0-9]{4})+[\\s\\S]*"/>
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:element>
       <xs:element name="value" type="org.acme.hr.base:TShirtSizeType"/>
    </xs:sequence>
 </xs:complexType>
@@ -7469,7 +7475,13 @@ xmlns:concerto="concerto"
 <xs:complexType name="EmployeeSocialSecurityNumbersEntryType">
    <xs:sequence>
       <xs:element name="key" type="xs:string"/>
-      <xs:element name="value" type="xs:string"/>
+      <xs:element name="value">
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:pattern value="[\\s\\S]*([0-9]{3}-[0-9]{2}-[0-9]{4})+[\\s\\S]*"/>
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:element>
    </xs:sequence>
 </xs:complexType>
 <xs:complexType name="NextOfKin">
@@ -7504,7 +7516,13 @@ xmlns:concerto="concerto"
 <xs:element name="EmployeeDirectory" type="org.acme.hr:EmployeeDirectory"/>
 <xs:complexType name="EmployeeDirectoryEntryType">
    <xs:sequence>
-      <xs:element name="key" type="xs:string"/>
+      <xs:element name="key">
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:pattern value="[\\s\\S]*([0-9]{3}-[0-9]{2}-[0-9]{4})+[\\s\\S]*"/>
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:element>
       <xs:element name="value" type="org.acme.hr:Employee"/>
    </xs:sequence>
 </xs:complexType>
@@ -7512,7 +7530,13 @@ xmlns:concerto="concerto"
    <xs:complexContent>
    <xs:extension base="concerto:Concept">
    <xs:sequence>
-      <xs:element name="name" type="xs:string"/>
+      <xs:element name="name">
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:pattern value="[\\s\\S]*abc.*[\\s\\S]*"/>
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:element>
       <xs:element name="headquarters" type="org.acme.hr.base:Address"/>
       <xs:element name="companyProperties" type="org.acme.hr:CompanyProperties" minOccurs="0"/>
       <xs:element name="employeeDirectory" type="org.acme.hr:EmployeeDirectory" minOccurs="0"/>
@@ -7566,12 +7590,25 @@ xmlns:concerto="concerto"
    <xs:complexContent>
    <xs:extension base="concerto:Participant">
    <xs:sequence>
-      <xs:element name="email" type="xs:string"/>
+      <xs:element name="email">
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:minLength value="0"/>
+               <xs:maxLength value="254"/>
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:element>
       <xs:element name="firstName" type="xs:string"/>
       <xs:element name="lastName" type="xs:string"/>
       <xs:element name="middleNames" type="xs:string" minOccurs="0"/>
       <xs:element name="homeAddress" type="org.acme.hr.base:Address"/>
-      <xs:element name="ssn" type="xs:string"/>
+      <xs:element name="ssn">
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:pattern value="[\\s\\S]*([0-9]{3}-[0-9]{2}-[0-9]{4})+[\\s\\S]*"/>
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:element>
       <xs:element name="height" type="xs:double"/>
       <xs:element name="dob" type="xs:dateTime"/>
       <xs:element name="nextOfKin" type="org.acme.hr:NextOfKin"/>
@@ -7585,7 +7622,14 @@ xmlns:concerto="concerto"
    <xs:extension base="org.acme.hr:Person">
    <xs:sequence>
       <xs:element name="employeeId" type="xs:string"/>
-      <xs:element name="salary" type="xs:long"/>
+      <xs:element name="salary">
+         <xs:simpleType>
+            <xs:restriction base="xs:long">
+               <xs:minInclusive value="1"/>
+               <xs:maxInclusive value="10"/>
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:element>
       <xs:element name="numDependents" type="xs:integer"/>
       <xs:element name="retired" type="xs:boolean"/>
       <xs:element name="department" type="org.acme.hr:Department"/>
