@@ -21,6 +21,10 @@ for case_name in $(jq -r '.cases[].name' "${CORPUS_DIR}/manifest.json"); do
     # shellcheck disable=SC2086
     for avdl in $avdl_files; do
         echo "    $avdl"
-        java -jar "$AVRO_TOOLS_JAR" idl "$avdl" > /dev/null
+        if ! errors=$(java -jar "$AVRO_TOOLS_JAR" idl "$avdl" 2>&1 > /dev/null) \
+            || printf '%s\n' "$errors" | grep -q 'token recognition error'; then
+            printf '%s\n' "$errors" >&2
+            exit 1
+        fi
     done
 done
