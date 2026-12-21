@@ -14,7 +14,7 @@
 
 'use strict';
 
-const { execFileSync, spawnSync } = require('child_process');
+const { spawnSync } = require('child_process');
 const fs = require('fs');
 const https = require('https');
 const path = require('path');
@@ -31,7 +31,7 @@ const {
     applyVerificationEnv,
 } = require('./cases.js');
 
-const AVRO_TOOLS_VERSION = '1.12.0';
+const AVRO_TOOLS_VERSION = '1.12.2';
 const AVRO_TOOLS_JAR = process.env.AVRO_TOOLS_JAR || path.join(
     __dirname,
     '../../verification/templates',
@@ -109,14 +109,13 @@ async function verifyAvroIdlCompiles(modelManager, visitorOptions = {}) {
         }
 
         for (const avdl of avdlFiles) {
-            try {
-                execFileSync('java', ['-jar', avroToolsJar, 'idl', avdl], {
-                    encoding: 'utf-8',
-                    stdio: ['ignore', 'pipe', 'pipe'],
-                });
-            } catch (err) {
-                const details = [err.stdout, err.stderr].filter(Boolean).join('\n').trim();
-                throw new Error(`${path.basename(avdl)}: ${details || err.message}`);
+            const result = spawnSync('java', ['-jar', avroToolsJar, 'idl', avdl], {
+                encoding: 'utf-8',
+                stdio: ['ignore', 'ignore', 'pipe'],
+            });
+            if (result.status !== 0 || result.stderr.includes('token recognition error')) {
+                const details = result.error?.message || result.stderr.trim() || `exit code ${result.status}`;
+                throw new Error(`${path.basename(avdl)}: ${details}`);
             }
         }
     } finally {

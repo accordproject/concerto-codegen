@@ -58,7 +58,7 @@ const CASES = [
             // jsonschema: 'ambiguous $ref for org.acme.hr@1.0.0.Person.nextOfKin',
             protobuf: 'Empty enum produces invalid Protobuf (enum must have >= 1 item)',
             graphql: 'map types emit invalid GraphQL SDL (key/value field syntax)',
-            openapi: 'JSON Schema $decorators and invalid schema nesting fail OpenAPI struct validation',
+            openapi: 'Map schema nesting (schema property) fails OpenAPI struct validation',
             golang: 'GoLangVisitor emits bare package-name imports (e.g. import "concerto_decorator_1_0_0") instead of Go module-relative import paths, so any cross-namespace model fails go build',
         },
     },
@@ -83,7 +83,6 @@ const CASES = [
         name: 'model-base',
         files: ['model-base.cto'],
         skip: {
-            openapi: 'JSON Schema $decorators fail OpenAPI struct validation',
             golang: 'GoLangVisitor emits bare package-name imports (e.g. import "concerto_decorator_1_0_0") instead of Go module-relative import paths, so any cross-namespace model fails go build',
         },
     },
@@ -91,7 +90,6 @@ const CASES = [
         name: 'agreement',
         files: ['agreement.cto'],
         skip: {
-            openapi: 'JSON Schema $decorators fail OpenAPI struct validation',
             golang: 'GoLangVisitor emits bare package-name imports (e.g. import "concerto_decorator_1_0_0") instead of Go module-relative import paths, so any cross-namespace model fails go build',
         },
     },
