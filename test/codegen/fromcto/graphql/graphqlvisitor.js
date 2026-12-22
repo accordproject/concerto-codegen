@@ -426,6 +426,54 @@ arrayRef: String) on OBJECT | FIELD_DEFINITION`]);
         });
     });
 
+    describe('namespaces', () => {
+        const writeNamespaced = (version) => {
+            const lines = [];
+            const fileWriter = {
+                openFile: () => {},
+                closeFile: () => {},
+                writeLine: (indent, line) => lines.push(line),
+                writeBeforeLine: (indent, line) => lines.unshift(line),
+            };
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+namespace org.acme@${version}
+
+enum Size {
+  o SMALL
+  o LARGE
+}
+
+concept Address {
+  o String street
+}
+
+concept Person {
+  o Address address
+  o Address[] previousAddresses optional
+  o Size size
+}
+`);
+            new GraphQLVisitor(true).visit(modelManager, { fileWriter });
+            return lines.join('\n');
+        };
+
+        it('should write fully qualified names that graphql-js accepts', () => {
+            const sdl = writeNamespaced('1.0.0');
+            sdl.should.contain('type org_acme_1_0_0_Person {');
+            sdl.should.contain('address: org_acme_1_0_0_Address!');
+            sdl.should.contain('enum org_acme_1_0_0_Size {');
+            (() => buildSchema(sdl)).should.not.throw();
+        });
+
+        it('should escape the pre-release and build parts of a version', () => {
+            const sdl = writeNamespaced('1.0.0-alpha.1+build-5');
+            sdl.should.contain('type org_acme_1_0_0_alpha_1_build_5_Person {');
+            sdl.should.contain('address: org_acme_1_0_0_alpha_1_build_5_Address!');
+            (() => buildSchema(sdl)).should.not.throw();
+        });
+    });
+
     describe('names with $', () => {
         // $ is not legal in GraphQL names, whatever kind of element it is in
         const MODEL_WITH_DOLLARS = `
