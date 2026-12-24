@@ -19,7 +19,7 @@
     },
     "sideEffects": false,
     "scripts": {
-        "coverage": "node ./scripts/coverage.js \"packages/concerto-*\" && nyc report -t coverage --cwd . --report-dir coverage --reporter=lcov && cat ./coverage/lcov.info",
+        "coverage": "node ./scripts/coverage.js \"packages/concerto-*\" && nyc report -t coverage --cwd . --report-dir coverage --reporter=lcov && node -e \"process.stdout.write(require('fs').readFileSync('./coverage/lcov.info', 'utf8'))\"",
         "prepublishOnly": "npm run build:esm",
         "pretest": "npm run lint",
         "lint": "eslint . && npm run lint:lockfile && npm run lint:deps",
