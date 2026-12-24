@@ -124,5 +124,5 @@ The Concerto project uses a code coverage tool called [Istanbul](https://gotwarl
 Move on to read [Pull Request Guidelines](./submitting-pull-request.md)
 
 ## License <a name="license"></a>
-Accord Project source code files are made available under the [Apache License, Version 2.0][apache].
-Accord Project documentation files are made available under the [Creative Commons Attribution 4.0 International License][creativecommons] (CC-BY-4.0).
+Accord Project source code files are made available under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+Accord Project documentation files are made available under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/) (CC-BY-4.0).
