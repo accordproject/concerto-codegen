@@ -1,6 +1,5 @@
 # Contributing to Concerto
 * [Step-by-step development environment setup](./getting-started.md)
-* [Suggested IDE setup](./ide-setup.md)
 * [Coding Guidelines](./coding-guidelines.md)
 * Currently reading -> [Pull Request Guidelines](./submitting-pull-request.md)
 
@@ -15,5 +14,5 @@
 - Pull requests that have associated builds that are not 100% clean will be closed.
 
 ## License <a name="license"></a>
-Accord Project source code files are made available under the [Apache License, Version 2.0][apache].
-Accord Project documentation files are made available under the [Creative Commons Attribution 4.0 International License][creativecommons] (CC-BY-4.0).
+Accord Project source code files are made available under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+Accord Project documentation files are made available under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/) (CC-BY-4.0).

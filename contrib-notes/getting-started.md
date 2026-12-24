@@ -14,7 +14,7 @@ After reading this guide, move on to reading the [coding-guidelines](./coding-gu
 
 ## Setup Scripts
 
-The requirements for developing Concerto are the same as developing an application using Concerto. Follow these [instructions](./prerequisites.md)
+For installation details, see the [package README](../README.md).
 
 If you wish to install manually or review the individual tool's own documentation the details are below.
 
@@ -66,8 +66,7 @@ To install these dependencies, ensure you are in the top level directory of the 
 $ npm install
 ```
 
-You can then work with the packages under [packages/](packages/) on a per-package
-basis as any normal node.js package.
+You can work with the source under [`lib/`](../lib/) as you would with a normal Node.js package.
 
 Alternatively, you can execute npm commands across all of the packages from the top level of the Concerto
 repository, for example:
