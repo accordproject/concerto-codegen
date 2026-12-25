@@ -20,6 +20,7 @@ const https = require('https');
 const path = require('path');
 const { dir } = require('tmp-promise');
 
+const { ModelManager } = require('@accordproject/concerto-core');
 const { FileWriter } = require('@accordproject/concerto-util');
 const JavaVisitor = require('../../lib/codegen/fromcto/java/javavisitor.js');
 
@@ -161,5 +162,21 @@ describe('verification', function () {
             const modelManager = createModelManager(testCase);
             await verifyJavaCompiles(modelManager, testCase.visitorOptions || {});
         });
+    });
+
+    (JAVAC_SKIP_REASON ? it.skip : it)('generated Java with reserved words as property names compiles with javac', async function () {
+        const modelManager = new ModelManager();
+        modelManager.addCTOModel(`namespace org.acme@1.0.0
+        asset Vehicle identified by package {
+            o String package
+            o String class
+            o String[] default
+            o Boolean static
+            --> Vehicle new
+        }
+        concept Lesson {
+            o String Class
+        }`, 'model.cto');
+        await verifyJavaCompiles(modelManager);
     });
 });

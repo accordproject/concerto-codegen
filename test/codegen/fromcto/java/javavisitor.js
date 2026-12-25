@@ -30,6 +30,7 @@ const ModelFile = require('@accordproject/concerto-core').ModelFile;
 const ModelManager = require('@accordproject/concerto-core').ModelManager;
 const RelationshipDeclaration = require('@accordproject/concerto-core').RelationshipDeclaration;
 const FileWriter = require('@accordproject/concerto-util').FileWriter;
+const InMemoryWriter = require('@accordproject/concerto-util').InMemoryWriter;
 
 let sandbox = sinon.createSandbox();
 
@@ -816,6 +817,82 @@ describe('JavaVisitor', function () {
             param.fileWriter.writeLine.getCall(0).args.should.deep.equal([1, 'public JavaType[] getBob() {']);
             param.fileWriter.writeLine.getCall(1).args.should.deep.equal([2, 'return this.Bob;']);
             param.fileWriter.writeLine.getCall(2).args.should.deep.equal([1, '}']);
+        });
+    });
+
+    describe('reserved words as property names', () => {
+        const generate = (cto) => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(cto, 'model.cto');
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(javaVisit, { fileWriter });
+            return fileWriter.getFilesInMemory();
+        };
+
+        it('should prefix reserved words with an underscore and keep the JSON name', () => {
+            const java = generate(`namespace org.acme@1.0.0
+            concept Vehicle {
+                o String class
+                o String[] default
+                o String model
+            }`).get('org/acme/Vehicle.java');
+
+            java.should.contain('   @JsonProperty("class")\n   private String _class;');
+            java.should.contain('   @JsonProperty("default")\n   private String[] _default;');
+            java.should.contain('public String get_class() {\n      return this._class;');
+            java.should.contain('public void set_class(String _class) {\n      this._class = _class;');
+            java.should.not.contain('getClass()');
+            // other names don't change
+            java.should.contain('   private String model;');
+            java.should.not.contain('@JsonProperty("model")');
+        });
+
+        it('should not generate getClass() for a property named Class', () => {
+            const java = generate(`namespace org.acme@1.0.0
+            concept Vehicle {
+                o String Class
+            }`).get('org/acme/Vehicle.java');
+
+            java.should.contain('   @JsonProperty("Class")\n   private String _Class;');
+            java.should.contain('public String get_Class() {');
+            java.should.not.contain('getClass()');
+        });
+
+        it('should handle reserved words in identifiers and relationships', () => {
+            const files = generate(`namespace org.acme@1.0.0
+            asset Vehicle identified by package {
+                o String package
+                --> Vehicle new
+                --> Vehicle[] super
+            }`);
+            const java = files.get('org/acme/Vehicle.java');
+
+            java.should.contain('property = "package")');
+            java.should.contain('return this.get_package();');
+            java.should.contain('   @JsonProperty("new")\n   private Vehicle _new;');
+            java.should.contain('   @JsonProperty("super")\n   private Vehicle[] _super;');
+            java.should.contain('public Vehicle get_new() {\n      return this._new;');
+        });
+
+        it('should write the annotation when no mode is given', () => {
+            const mockField = sinon.createStubInstance(Field);
+            mockField.isArray.returns(false);
+            mockField.getName.returns('default');
+            mockField.getType.returns('String');
+            javaVisit.visitField(mockField, { fileWriter: mockFileWriter });
+
+            const mockRelationship = sinon.createStubInstance(RelationshipDeclaration);
+            mockRelationship.isArray.returns(false);
+            mockRelationship.getName.returns('new');
+            mockRelationship.getType.returns('Vehicle');
+            javaVisit.visitRelationship(mockRelationship, { fileWriter: mockFileWriter });
+
+            mockFileWriter.writeLine.args.should.deep.equal([
+                [1, '@JsonProperty("default")'],
+                [1, 'private String _default;'],
+                [1, '@JsonProperty("new")'],
+                [1, 'private Vehicle _new;'],
+            ]);
         });
     });
 
