@@ -1135,4 +1135,82 @@ concept Foo {
 }`);
         }
     );
+
+    it('should resolve $defs references in Draft 2020-12 schemas without explicit pathToDefinitions', () => {
+        const schema = JSON.parse(
+            fs.readFileSync(
+                path.resolve(__dirname, '../cto/data/2020-schema.json'), 'utf8'
+            )
+        );
+
+        const inferredConcertoJsonModel = JsonSchemaVisitor
+            .parse(schema)
+            .accept(jsonSchemaVisitor, jsonSchemaVisitorParameters);
+
+        const inferredConcertoModel = Printer.toCTO(
+            inferredConcertoJsonModel.models[0]
+        );
+
+        inferredConcertoModel.should.equal(`namespace com.test@1.0.0
+
+concept arrays {
+  o String[] fruits optional
+  o veggie[] vegetables optional
+}
+
+concept veggie {
+  o String veggieName
+  o Boolean veggieLike
+}`);
+    });
+
+    it('should resolve enum, nested, and circular $defs references without leaking $defs$_ prefixes', () => {
+        const schema = {
+            $schema: 'https://json-schema.org/draft/2020-12/schema',
+            title: 'Order',
+            type: 'object',
+            properties: {
+                status: { $ref: '#/$defs/OrderStatus' },
+                head: { $ref: '#/$defs/Node' }
+            },
+            $defs: {
+                OrderStatus: {
+                    type: 'string',
+                    enum: ['PENDING', 'SHIPPED']
+                },
+                Node: {
+                    type: 'object',
+                    properties: {
+                        label: { type: 'string' },
+                        next: { $ref: '#/$defs/Node' }
+                    }
+                }
+            }
+        };
+
+        const inferredConcertoJsonModel = JsonSchemaVisitor
+            .parse(schema)
+            .accept(jsonSchemaVisitor, jsonSchemaVisitorParameters);
+
+        const inferredConcertoModel = Printer.toCTO(
+            inferredConcertoJsonModel.models[0]
+        );
+
+        inferredConcertoModel.should.equal(`namespace com.test@1.0.0
+
+concept Order {
+  o OrderStatus status optional
+  o Node head optional
+}
+
+enum OrderStatus {
+  o PENDING
+  o SHIPPED
+}
+
+concept Node {
+  o String label optional
+  o Node next optional
+}`);
+    });
 });
