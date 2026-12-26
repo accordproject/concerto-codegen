@@ -758,6 +758,133 @@ concept Test {
         });
     });
 
+    describe('abstract types', () => {
+        const MODEL_ABSTRACT = `
+namespace test@1.0.0
+
+abstract concept Party {
+    o String name
+}
+
+abstract concept Organization extends Party {
+}
+
+concept Company extends Organization {
+}
+
+concept Person extends Party {
+}
+
+concept Lease {
+    o Party tenant
+    o Organization landlord
+    o Party[] guarantors
+}
+`;
+
+        it('should only list the concrete subtypes of an abstract type', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(MODEL_ABSTRACT);
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, { rootType: 'test@1.0.0.Lease' });
+
+            const parties = {
+                anyOf: [
+                    { $ref: '#/definitions/test@1.0.0.Company' },
+                    { $ref: '#/definitions/test@1.0.0.Person' }
+                ]
+            };
+            expect(schema.properties.tenant).to.deep.equal(parties);
+            expect(schema.properties.guarantors.items).to.deep.equal(parties);
+            expect(schema.properties.landlord).to.deep.equal({ $ref: '#/definitions/test@1.0.0.Company' });
+
+            // the abstract types keep their definitions
+            expect(schema.definitions).to.include.keys('test@1.0.0.Party', 'test@1.0.0.Organization');
+        });
+
+        it('should refuse an instance of an abstract type', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(MODEL_ABSTRACT);
+            const lease = (tenantType) => ({
+                $class: 'test@1.0.0.Lease',
+                tenant: { $class: tenantType, name: 'Ada' },
+                landlord: { $class: 'test@1.0.0.Company', name: 'Homes Ltd' },
+                guarantors: []
+            });
+
+            [false, true].forEach((inlineTypes) => {
+                const visitor = new JSONSchemaVisitor();
+                const schema = modelManager.accept(visitor, { rootType: 'test@1.0.0.Lease', inlineTypes });
+                const validate = new Ajv({ strict: false }).compile(schema);
+
+                expect(validate(lease('test@1.0.0.Person'))).equals(true);
+                expect(validate(lease('test@1.0.0.Company'))).equals(true);
+                expect(validate(lease('test@1.0.0.Party'))).equals(false);
+                expect(validate(lease('test@1.0.0.Organization'))).equals(false);
+            });
+        });
+
+        it('should generate a schema that compiles for fields of a Concerto base type', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+namespace test@1.0.0
+
+asset Car identified by vin {
+    o String vin
+}
+
+participant Driver identified by licence {
+    o String licence
+}
+
+transaction Sale {
+}
+
+event Sold {
+}
+
+concept Registry {
+    o Asset asset
+    o Participant participant
+    o Transaction transaction
+    o Event event
+    o Concept[] notes
+}
+`);
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, { rootType: 'test@1.0.0.Registry' });
+
+            // Asset, Participant, etc. are abstract and have no definition in the schema
+            const validate = new Ajv({ strict: false }).compile(schema);
+            expect(validate({
+                $class: 'test@1.0.0.Registry',
+                asset: { $class: 'test@1.0.0.Car', vin: 'V001' },
+                participant: { $class: 'test@1.0.0.Driver', licence: 'L001' },
+                transaction: { $class: 'test@1.0.0.Sale' },
+                event: { $class: 'test@1.0.0.Sold' },
+                notes: []
+            })).equals(true);
+        });
+
+        it('should keep an abstract type that has no concrete subtypes', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+namespace test@1.0.0
+
+abstract concept Category {
+}
+
+concept Product {
+    o Category category
+}
+`);
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, { rootType: 'test@1.0.0.Product' });
+
+            expect(schema.properties.category).to.deep.equal({ $ref: '#/definitions/test@1.0.0.Category' });
+        });
+    });
+
     describe('options', () => {
         const MODEL_WITH_DEFAULTS = `
 namespace test.options@1.0.0
