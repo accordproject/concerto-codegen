@@ -2818,14 +2818,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
         "companyAssets": {
           "type": "array",
           "items": {
-            "anyOf": [
-              {
-                "$ref": "#/definitions/org.acme.hr@1.0.0.Equipment"
-              },
-              {
-                "$ref": "#/definitions/org.acme.hr@1.0.0.Laptop"
-              }
-            ]
+            "$ref": "#/definitions/org.acme.hr@1.0.0.Laptop"
           }
         },
         "manager": {
@@ -3027,14 +3020,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
         "companyAssets": {
           "type": "array",
           "items": {
-            "anyOf": [
-              {
-                "$ref": "#/definitions/org.acme.hr@1.0.0.Equipment"
-              },
-              {
-                "$ref": "#/definitions/org.acme.hr@1.0.0.Laptop"
-              }
-            ]
+            "$ref": "#/definitions/org.acme.hr@1.0.0.Laptop"
           }
         },
         "manager": {
@@ -4764,14 +4750,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
           "companyAssets": {
             "type": "array",
             "items": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Equipment"
-                },
-                {
-                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Laptop"
-                }
-              ]
+              "$ref": "#/components/schemas/org.acme.hr@1.0.0.Laptop"
             }
           },
           "manager": {
@@ -4973,14 +4952,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
           "companyAssets": {
             "type": "array",
             "items": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Equipment"
-                },
-                {
-                  "$ref": "#/components/schemas/org.acme.hr@1.0.0.Laptop"
-                }
-              ]
+              "$ref": "#/components/schemas/org.acme.hr@1.0.0.Laptop"
             }
           },
           "manager": {

@@ -83,6 +83,18 @@ concept Person identified by email {
 }
 `;
 
+const MODEL_BASE_TYPE = `
+namespace test@1.0.0
+
+asset Car identified by vin {
+  o String vin
+}
+
+concept Garage {
+  o Asset stored
+}
+`;
+
 describe('OpenApi (samples)', function () {
 
     describe('samples', () => {
@@ -123,6 +135,14 @@ describe('OpenApi (samples)', function () {
             expect(person.properties.home['x-concerto-decorators']).deep.equal({ Term: ['Home'] });
             expect(person.properties.friends['x-concerto-decorators']).deep.equal({ Term: ['Friends'] });
             JSON.stringify(spec).should.not.contain('$decorators');
+        });
+        it('should not refer to a Concerto base type, which has no schema', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel( MODEL_BASE_TYPE );
+            const visitor = new OpenApiVisitor();
+            const spec = modelManager.accept(visitor);
+            const garage = spec.components.schemas['test@1.0.0.Garage'];
+            expect(garage.properties.stored).deep.equal({ $ref: '#/components/schemas/test@1.0.0.Car' });
         });
         it('should throw an error when an unrecognised type is supplied', () => {
             let thing = 'Something of unrecognised type';
