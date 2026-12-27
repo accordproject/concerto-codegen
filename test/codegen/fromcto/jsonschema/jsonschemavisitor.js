@@ -343,6 +343,33 @@ describe('JSONSchema (samples)', function () {
             expect(schema.properties.money.title).equal('Money');
         });
 
+        it('should use references when a type is recursive through a subtype', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace test@1.0.0
+            concept Node { o String name }
+            concept File extends Node {}
+            concept Folder extends Node { o Node[] children }
+            concept Drive { o Node root }`);
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, { rootType: 'test@1.0.0.Drive', inlineTypes: true});
+            expect(schema.properties.root.anyOf).to.have.deep.members([
+                { $ref: '#/definitions/test@1.0.0.Node' },
+                { $ref: '#/definitions/test@1.0.0.File' },
+                { $ref: '#/definitions/test@1.0.0.Folder' }
+            ]);
+        });
+
+        it('should inline subtypes that are not recursive', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace test@1.0.0
+            concept Node { o String name }
+            concept File extends Node {}
+            concept Drive { o Node root }`);
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, { rootType: 'test@1.0.0.Drive', inlineTypes: true});
+            expect(schema.properties.root.anyOf.map(({ title }) => title)).to.have.members(['Node', 'File']);
+        });
+
         it('should use format uuid if relationship identifier is UUID type', () => {
             const modelManager = new ModelManager();
             modelManager.addCTOModel( UUID_SCALAR );
