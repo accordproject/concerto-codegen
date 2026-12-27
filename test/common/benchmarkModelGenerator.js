@@ -219,6 +219,21 @@ describe('benchmarkModelGenerator', function () {
             });
         });
 
+        it('should keep large generated models within the requested size for both growth strategies', function () {
+            const benchmarkModelGenerator = new BenchmarkModelGenerator();
+            const requests = [
+                { generateUpToSize: 100000, growBy: 'declarations' },
+                { generateUpToSize: 1000000, growBy: 'declarations', nProperties: 5 },
+                { generateUpToSize: 1000000, growBy: 'properties', nDeclarations: 1 },
+                { generateUpToSize: 1000000, growBy: 'properties', nDeclarations: 5 },
+            ];
+
+            requests.forEach(request => {
+                const generated = benchmarkModelGenerator.generateConcertoModels(request);
+                expect(generated.metadata.generatedModelSizeInBytes).toBeLessThanOrEqual(request.generateUpToSize);
+            });
+        });
+
         it('should throw if the requested size cannot fit the requested declarations', function () {
             const benchmarkModelGenerator = new BenchmarkModelGenerator();
 
