@@ -346,7 +346,7 @@ describe('JSONSchema (samples)', function () {
         it('should use references when a type is recursive through a subtype', () => {
             const modelManager = new ModelManager();
             modelManager.addCTOModel(`namespace test@1.0.0
-            abstract concept Node { o String name }
+            concept Node { o String name }
             concept File extends Node {}
             concept Folder extends Node { o Node[] children }
             concept Drive { o Node root }`);
@@ -362,7 +362,7 @@ describe('JSONSchema (samples)', function () {
         it('should inline subtypes that are not recursive', () => {
             const modelManager = new ModelManager();
             modelManager.addCTOModel(`namespace test@1.0.0
-            abstract concept Node { o String name }
+            concept Node { o String name }
             concept File extends Node {}
             concept Drive { o Node root }`);
             const visitor = new JSONSchemaVisitor();
