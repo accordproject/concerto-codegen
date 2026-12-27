@@ -219,6 +219,53 @@ describe('benchmarkModelGenerator', function () {
             });
         });
 
+        it('should keep large generated models within the requested size for both growth strategies', function () {
+            const benchmarkModelGenerator = new BenchmarkModelGenerator();
+            const requests = [
+                { generateUpToSize: 100000, growBy: 'declarations' },
+                { generateUpToSize: 1000000, growBy: 'declarations', nProperties: 5 },
+                { generateUpToSize: 1000000, growBy: 'properties', nDeclarations: 1 },
+                { generateUpToSize: 1000000, growBy: 'properties', nDeclarations: 5 },
+            ];
+
+            requests.forEach(request => {
+                const generated = benchmarkModelGenerator.generateConcertoModels(request);
+                expect(generated.metadata.generatedModelSizeInBytes).toBeLessThanOrEqual(request.generateUpToSize);
+            });
+        });
+
+        it('should throw if the requested size cannot fit the requested declarations', function () {
+            const benchmarkModelGenerator = new BenchmarkModelGenerator();
+
+            (() => {
+                benchmarkModelGenerator.generateConcertoModels({
+                    generateUpToSize: 200,
+                    growBy: 'properties',
+                    nDeclarations: 5,
+                });
+            }).should.throw('The requested model size is too small for the requested model configuration.');
+        });
+
+        it('should throw if the requested size cannot fit the model envelope', function () {
+            const benchmarkModelGenerator = new BenchmarkModelGenerator();
+
+            (() => {
+                benchmarkModelGenerator.generateConcertoModels({
+                    generateUpToSize: 1,
+                });
+            }).should.throw('The requested model size is too small for the requested model configuration.');
+        });
+
+        it('should report zero property statistics when there are no declarations', function () {
+            const benchmarkModelGenerator = new BenchmarkModelGenerator();
+            const generated = benchmarkModelGenerator.generateConcertoModels({
+                nDeclarations: 0,
+            });
+
+            expect(generated.metadata.propertiesNInSmallestDeclaration).toEqual(0);
+            expect(generated.metadata.propertiesNInLargestDeclaration).toEqual(0);
+        });
+
         it('should throw an error if an unsupported growBy option is used', function () {
             const benchmarkModelGenerator = new BenchmarkModelGenerator();
             benchmarkModelGenerator.should.not.be.null;

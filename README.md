@@ -84,6 +84,8 @@ The expected response will include an array of generated `models` (currently con
 
 As you can see from the above example model, the generator will try its best to reach the upper `generateUpToSize` requested size, but may fall short by a few bytes.
 
+If the requested size is smaller than the model envelope or cannot fit the requested declarations, generation throws an error.
+
 ## License <a name="license"></a>
 Accord Project source code files are made available under the Apache License, Version 2.0 (Apache-2.0), located in the LICENSE file. Accord Project documentation files are made available under the Creative Commons Attribution 4.0 International License (CC-BY-4.0), available at http://creativecommons.org/licenses/by/4.0/.
 
