@@ -355,6 +355,23 @@ describe('JSONSchema (samples)', function () {
             expect(schema.properties.otherThingId.format).equal('uuid');
         });
 
+        it('should inline types for a model with map fields', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace test@1.0.0
+            concept Address { o String city }
+            map Labels { o String o String }
+            map Addresses { o String o Address }
+            concept Person {
+                o Address home
+                o Labels labels
+                o Addresses addresses
+            }`);
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, { rootType: 'test@1.0.0.Person', inlineTypes: true});
+            expect(schema.properties.home.title).equal('Address');
+            expect(schema.properties).to.include.keys('labels', 'addresses');
+        });
+
         it('should use format uuid for scalar uuid data type', () => {
             const modelManager = new ModelManager();
             modelManager.addCTOModel( UUID_SCALAR );
