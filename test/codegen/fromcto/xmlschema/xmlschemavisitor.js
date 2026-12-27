@@ -395,6 +395,47 @@ describe('XmlSchemaVisitor', function () {
         });
     });
 
+    describe('abstract types', () => {
+        it('should mark only the abstract types of a model as abstract', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace org.acme@1.0.0
+abstract concept Party {
+    o String name
+}
+abstract concept Organization extends Party {
+}
+concept Company extends Organization {
+}
+concept Person extends Party {
+}
+concept Lease {
+    o Party tenant
+}`);
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(xmlSchemaVisitor, { fileWriter });
+            const file = fileWriter.getFilesInMemory().get('org.acme@1.0.0.xsd');
+
+            file.should.contain('<xs:complexType name="Party" abstract="true">');
+            file.should.contain('<xs:complexType name="Organization" abstract="true">');
+            file.should.contain('<xs:complexType name="Company">');
+            file.should.contain('<xs:complexType name="Person">');
+            file.should.contain('<xs:complexType name="Lease">');
+
+            // the elements are not abstract, so a document can use them with the xsi:type of a concrete type
+            file.should.contain('<xs:element name="Party" type="org.acme:Party"/>');
+            file.should.contain('<xs:element name="tenant" type="org.acme:Party"/>');
+        });
+
+        it('should mark the Concerto base types as abstract', () => {
+            const fileWriter = new InMemoryWriter();
+            new ModelManager().accept(xmlSchemaVisitor, { fileWriter });
+            const file = fileWriter.getFilesInMemory().get('concerto@1.0.0.xsd');
+
+            ['Concept', 'Asset', 'Participant', 'Transaction', 'Event'].forEach((name) => {
+                file.should.contain(`<xs:complexType name="${name}" abstract="true">`);
+            });
+        });
+    });
 
     describe('visitMapDeclaration', () => {
 
