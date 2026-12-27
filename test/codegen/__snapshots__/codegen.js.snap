@@ -7240,7 +7240,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
 xmlns:concerto="concerto"
 >
 <xs:import namespace="concerto" schemaLocation="concerto@1.0.0.xsd"/>
-<xs:complexType name="Decorator">
+<xs:complexType name="Decorator" abstract="true">
    <xs:complexContent>
    <xs:extension base="concerto:Concept">
    <xs:sequence>
@@ -7272,12 +7272,12 @@ exports[`codegen #formats check we can convert all formats from namespace versio
 xmlns:concerto.decorator="concerto.decorator"
 >
 <xs:import namespace="concerto.decorator" schemaLocation="concerto.decorator@1.0.0.xsd"/>
-<xs:complexType name="Concept">
+<xs:complexType name="Concept" abstract="true">
    <xs:sequence>
    </xs:sequence>
 </xs:complexType>
 <xs:element name="Concept" type="concerto:Concept"/>
-<xs:complexType name="Asset">
+<xs:complexType name="Asset" abstract="true">
    <xs:complexContent>
    <xs:extension base="concerto:Concept">
    <xs:sequence>
@@ -7287,7 +7287,7 @@ xmlns:concerto.decorator="concerto.decorator"
    </xs:complexContent>
 </xs:complexType>
 <xs:element name="Asset" type="concerto:Asset"/>
-<xs:complexType name="Participant">
+<xs:complexType name="Participant" abstract="true">
    <xs:complexContent>
    <xs:extension base="concerto:Concept">
    <xs:sequence>
@@ -7297,7 +7297,7 @@ xmlns:concerto.decorator="concerto.decorator"
    </xs:complexContent>
 </xs:complexType>
 <xs:element name="Participant" type="concerto:Participant"/>
-<xs:complexType name="Transaction">
+<xs:complexType name="Transaction" abstract="true">
    <xs:complexContent>
    <xs:extension base="concerto:Concept">
    <xs:sequence>
@@ -7307,7 +7307,7 @@ xmlns:concerto.decorator="concerto.decorator"
    </xs:complexContent>
 </xs:complexType>
 <xs:element name="Transaction" type="concerto:Transaction"/>
-<xs:complexType name="Event">
+<xs:complexType name="Event" abstract="true">
    <xs:complexContent>
    <xs:extension base="concerto:Concept">
    <xs:sequence>
@@ -7330,7 +7330,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
 xmlns:concerto="concerto"
 >
 <xs:import namespace="concerto" schemaLocation="concerto@1.0.0.xsd"/>
-<xs:complexType name="Category">
+<xs:complexType name="Category" abstract="true">
    <xs:complexContent>
    <xs:extension base="concerto:Concept">
    <xs:sequence>
@@ -7339,7 +7339,7 @@ xmlns:concerto="concerto"
    </xs:complexContent>
 </xs:complexType>
 <xs:element name="Category" type="org.acme.hr.base:Category"/>
-<xs:complexType name="GeneralCategory">
+<xs:complexType name="GeneralCategory" abstract="true">
    <xs:complexContent>
    <xs:extension base="org.acme.hr.base:Category">
    <xs:sequence>
@@ -7535,7 +7535,7 @@ xmlns:concerto="concerto"
    </xs:restriction>
 </xs:simpleType>
 <xs:element name="Department" type="org.acme.hr:Department"/>
-<xs:complexType name="Equipment">
+<xs:complexType name="Equipment" abstract="true">
    <xs:complexContent>
    <xs:extension base="concerto:Asset">
    <xs:sequence>
@@ -7562,7 +7562,7 @@ xmlns:concerto="concerto"
    </xs:complexContent>
 </xs:complexType>
 <xs:element name="Laptop" type="org.acme.hr:Laptop"/>
-<xs:complexType name="Person">
+<xs:complexType name="Person" abstract="true">
    <xs:complexContent>
    <xs:extension base="concerto:Participant">
    <xs:sequence>
