@@ -1179,6 +1179,13 @@ concept Account {
                 event Purchased {
                     o String productId
                 }
+                asset Vehicle identified by vin {
+                    o String vin
+                }
+
+                participant Customer identified by customerId {
+                    o String customerId
+                }
             `);
 
             const factory = new Factory(modelManager);
@@ -1205,6 +1212,14 @@ concept Account {
                     productId: 'P001',
                     $timestamp: '2026-01-01T10:00:00Z',
                 },
+                {
+                    $class: 'test.system@1.0.0.Vehicle',
+                    vin: 'V001',
+                },
+                {
+                    $class: 'test.system@1.0.0.Customer',
+                    customerId: 'C001',
+                },
             ];
 
             samples.forEach((sample) => {
@@ -1217,6 +1232,10 @@ concept Account {
 
                 const resource = serializer.fromJSON(sample);
                 const serialized = serializer.toJSON(resource);
+                if (sample.vin || sample.customerId) {
+                    expect(serialized.$identifier)
+                        .to.equal(sample.vin || sample.customerId);
+                }
 
                 const ajv = new Ajv({ strict: false });
                 const validate = ajv.compile(schema);

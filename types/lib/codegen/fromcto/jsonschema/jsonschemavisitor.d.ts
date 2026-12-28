@@ -24,14 +24,12 @@ export = JSONSchemaVisitor;
  * caller's input may legitimately omit fields that the model provides a
  * default for. Applies to both class properties and the `$class` tag.
  *
-  * Set `additionalPropertiesFalse` to `true` to emit
+ * Set `additionalPropertiesFalse` to `true` to emit
  * `additionalProperties: false` on generated class object schemas,
  * including nested inline class schemas. Map value schemas are
- * preserved. Applicable system properties are included in closed
- * schemas to support Concerto serialization: `$timestamp` for
- * transactions and events, and `$identifier` for system-identified
- * classes.
- *
+ * preserved. Applicable system properties, including `$timestamp`
+ * and `$identifier`, are included in closed schemas to support
+ * Concerto serialization.
  * By default, `includeTypeTag` is `true`, while
  * `defaultsAreOptional` and `additionalPropertiesFalse` are `false`,
  * preserving historical behavior.
