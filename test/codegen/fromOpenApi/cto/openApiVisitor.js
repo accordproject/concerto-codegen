@@ -190,4 +190,41 @@ describe('OpenApiVisitor', function () {
             expect(inferredConcertoModel).toMatchSnapshot();
         }
     );
+
+    it('should generate for a property that adds a description to a reference with allOf', () => {
+        const inferredConcertoJsonModel = OpenApiVisitor
+            .parse({
+                openapi: '3.0.0',
+                info: { title: 'People', version: '1.0.0' },
+                paths: {},
+                components: {
+                    schemas: {
+                        Address: {
+                            type: 'object',
+                            properties: { city: { type: 'string' } }
+                        },
+                        Person: {
+                            type: 'object',
+                            properties: {
+                                home: {
+                                    description: 'Home address',
+                                    allOf: [{ $ref: '#/components/schemas/Address' }]
+                                }
+                            }
+                        }
+                    }
+                }
+            })
+            .accept(openApiVisitor, openApiVisitorParameters);
+
+        assert.equal(Printer.toCTO(inferredConcertoJsonModel.models[0]), `namespace com.test@1.0.0
+
+concept Address {
+  o String city optional
+}
+
+concept Person {
+  o Address home optional
+}`);
+    });
 });
