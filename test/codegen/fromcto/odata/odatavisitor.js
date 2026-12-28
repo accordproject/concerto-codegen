@@ -743,6 +743,7 @@ describe('ODataVisitor', function () {
         const csdl = () => generate(`namespace org.acme@1.0.0
             scalar Code extends String
             scalar Count extends Integer default=0
+            scalar Label extends String default="a"
             asset Order identified by orderId {
                 o String orderId
                 o String note optional
@@ -756,6 +757,10 @@ describe('ODataVisitor', function () {
                 o Code code
                 o Code oldCode optional
                 o Count count
+                o Count[] counts
+                o Label label
+                o Label title default="b"
+                o Label subtitle default=""
                 --> Order parent
                 --> Order previous optional
                 --> Order[] related
@@ -775,6 +780,10 @@ describe('ODataVisitor', function () {
             ['a scalar field', '<Property Name="code" Type="Edm.String" Nullable="false" >'],
             ['an optional scalar field', '<Property Name="oldCode" Type="Edm.String" Nullable="true" >'],
             ['a scalar default of 0', '<Property Name="count" Type="Edm.Int32" Nullable="false" DefaultValue="0">'],
+            ['no default for an array of scalars', '<Property Name="counts" Type="Collection(Edm.Int32)" Nullable="false" >'],
+            ['the default of a scalar', '<Property Name="label" Type="Edm.String" Nullable="false" DefaultValue="a">'],
+            ['the default of the field over that of its scalar', '<Property Name="title" Type="Edm.String" Nullable="false" DefaultValue="b">'],
+            ['an empty default of the field over that of its scalar', '<Property Name="subtitle" Type="Edm.String" Nullable="false" DefaultValue="">'],
             ['a relationship', '<NavigationProperty Name="parent" Type="org.acme.Order" Nullable="false">'],
             ['an optional relationship', '<NavigationProperty Name="previous" Type="org.acme.Order" Nullable="true">'],
             ['an array of relationships', '<NavigationProperty Name="related" Type="Collection(org.acme.Order)" >'],
