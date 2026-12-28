@@ -3981,8 +3981,6 @@ exports[`codegen #formats check we can convert all formats from namespace versio
          <Property Name="namespace" Type="Edm.String"  >
          </Property>
       </ComplexType>
-   <EntityContainer Name="concerto.decoratorService">
-   </EntityContainer>
    </Schema>
 </edmx:DataServices>
 </edmx:Edmx>
@@ -4021,8 +4019,6 @@ exports[`codegen #formats check we can convert all formats from namespace versio
          <Property Name="$timestamp" Type="Edm.DateTimeOffset"  >
          </Property>
       </ComplexType>
-   <EntityContainer Name="concertoService">
-   </EntityContainer>
    </Schema>
 </edmx:DataServices>
 </edmx:Edmx>
@@ -4087,8 +4083,6 @@ exports[`codegen #formats check we can convert all formats from namespace versio
       </ComplexType>
       <EnumType Name="Level">
       </EnumType>
-   <EntityContainer Name="org.acme.hr.baseService">
-   </EntityContainer>
    </Schema>
 </edmx:DataServices>
 </edmx:Edmx>
@@ -4276,7 +4270,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
          <Property Name="newAddress" Type="org.acme.hr.base.Address"  >
          </Property>
       </ComplexType>
-   <EntityContainer Name="org.acme.hrService">
+   <EntityContainer Name="org_acme_hrService">
       <EntitySet Name="Laptop" EntityType="org.acme.hr.Laptop"/>
       <EntitySet Name="Employee" EntityType="org.acme.hr.Employee"/>
       <EntitySet Name="Contractor" EntityType="org.acme.hr.Contractor"/>
