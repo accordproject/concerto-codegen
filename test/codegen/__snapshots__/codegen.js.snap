@@ -3978,7 +3978,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
       <ComplexType Name="Decorator" Abstract="true" BaseType="concerto.Concept">
       </ComplexType>
       <ComplexType Name="DotNetNamespace"  BaseType="concerto.decorator.Decorator">
-         <Property Name="namespace" Type="Edm.String"  >
+         <Property Name="namespace" Type="Edm.String" Nullable="false" >
          </Property>
       </ComplexType>
    <EntityContainer Name="concerto.decoratorService">
@@ -4006,19 +4006,19 @@ exports[`codegen #formats check we can convert all formats from namespace versio
       <ComplexType Name="Concept" Abstract="true" >
       </ComplexType>
       <EntityType Name="Asset" Abstract="true" BaseType="concerto.Concept">
-         <Property Name="$identifier" Type="Edm.String"  >
+         <Property Name="$identifier" Type="Edm.String" Nullable="false" >
          </Property>
       </EntityType>
       <EntityType Name="Participant" Abstract="true" BaseType="concerto.Concept">
-         <Property Name="$identifier" Type="Edm.String"  >
+         <Property Name="$identifier" Type="Edm.String" Nullable="false" >
          </Property>
       </EntityType>
       <ComplexType Name="Transaction" Abstract="true" BaseType="concerto.Concept">
-         <Property Name="$timestamp" Type="Edm.DateTimeOffset"  >
+         <Property Name="$timestamp" Type="Edm.DateTimeOffset" Nullable="false" >
          </Property>
       </ComplexType>
       <ComplexType Name="Event" Abstract="true" BaseType="concerto.Concept">
-         <Property Name="$timestamp" Type="Edm.DateTimeOffset"  >
+         <Property Name="$timestamp" Type="Edm.DateTimeOffset" Nullable="false" >
          </Property>
       </ComplexType>
    <EntityContainer Name="concertoService">
@@ -4070,19 +4070,19 @@ exports[`codegen #formats check we can convert all formats from namespace versio
          </Member>
       </EnumType>
    <ComplexType Name="EmployeeTShirtSizes">
-      <Property Name="Key" Type="Edm.String"/>
-      <Property Name="Value" Type="org.acme.hr.base.TShirtSizeType"/>
+      <Property Name="Key" Type="Edm.String" Nullable="false"/>
+      <Property Name="Value" Type="org.acme.hr.base.TShirtSizeType" Nullable="false"/>
    </ComplexType>
       <ComplexType Name="Address"  BaseType="concerto.Concept">
-         <Property Name="street" Type="Edm.String"  >
+         <Property Name="street" Type="Edm.String" Nullable="false" >
          </Property>
-         <Property Name="city" Type="Edm.String"  >
+         <Property Name="city" Type="Edm.String" Nullable="false" >
          </Property>
          <Property Name="state" Type="org.acme.hr.base.State" Nullable="true" >
          </Property>
-         <Property Name="zipCode" Type="Edm.String"  >
+         <Property Name="zipCode" Type="Edm.String" Nullable="false" >
          </Property>
-         <Property Name="country" Type="Edm.String"  >
+         <Property Name="country" Type="Edm.String" Nullable="false" >
          </Property>
       </ComplexType>
       <EnumType Name="Level">
@@ -4120,50 +4120,50 @@ exports[`codegen #formats check we can convert all formats from namespace versio
             <Annotation Term="example0" String="@pii(true, GeneralCategory)" />
             <Annotation Term="usedBy" Bool="true"/>
             <Annotation Term="usedBy0" String="Everyone" />
-         <Property Name="isPii" Type="Edm.Boolean"  >
+         <Property Name="isPii" Type="Edm.Boolean" Nullable="false" >
          </Property>
-         <Property Name="category" Type="org.acme.hr.base.Category"  >
+         <Property Name="category" Type="org.acme.hr.base.Category" Nullable="false" >
          </Property>
       </ComplexType>
       <ComplexType Name="Info"  BaseType="concerto.Concept">
-         <Property Name="name" Type="Edm.String"  >
+         <Property Name="name" Type="Edm.String" Nullable="false" >
             <Annotation Term="pii" Bool="true"/>
             <Annotation Term="pii0" Bool="false" />
             <Annotation Term="pii1" String="Category" />
          </Property>
       </ComplexType>
    <ComplexType Name="CompanyProperties">
-      <Property Name="Key" Type="Edm.String"/>
-      <Property Name="Value" Type="Edm.String"/>
+      <Property Name="Key" Type="Edm.String" Nullable="false"/>
+      <Property Name="Value" Type="Edm.String" Nullable="false"/>
    </ComplexType>
    <ComplexType Name="EmployeeLoginTimes">
-      <Property Name="Key" Type="Edm.String"/>
-      <Property Name="Value" Type="Edm.DateTimeOffset"/>
+      <Property Name="Key" Type="Edm.String" Nullable="false"/>
+      <Property Name="Value" Type="Edm.DateTimeOffset" Nullable="false"/>
    </ComplexType>
    <ComplexType Name="EmployeeSocialSecurityNumbers">
-      <Property Name="Key" Type="Edm.String"/>
-      <Property Name="Value" Type="Edm.String"/>
+      <Property Name="Key" Type="Edm.String" Nullable="false"/>
+      <Property Name="Value" Type="Edm.String" Nullable="false"/>
    </ComplexType>
    <ComplexType Name="NextOfKin">
-      <Property Name="Key" Type="Edm.String"/>
-      <Property Name="Value" Type="Edm.String"/>
+      <Property Name="Key" Type="Edm.String" Nullable="false"/>
+      <Property Name="Value" Type="Edm.String" Nullable="false"/>
    </ComplexType>
    <ComplexType Name="EmployeeProfiles">
-      <Property Name="Key" Type="Edm.String"/>
-      <Property Name="Value" Type="concerto.Concept"/>
+      <Property Name="Key" Type="Edm.String" Nullable="false"/>
+      <Property Name="Value" Type="concerto.Concept" Nullable="false"/>
    </ComplexType>
    <ComplexType Name="EmployeeDirectory">
-      <Property Name="Key" Type="Edm.String"/>
-      <Property Name="Value" Type="org.acme.hr.Employee"/>
+      <Property Name="Key" Type="Edm.String" Nullable="false"/>
+      <Property Name="Value" Type="org.acme.hr.Employee" Nullable="false"/>
    </ComplexType>
       <ComplexType Name="Company"  BaseType="concerto.Concept">
             <Annotation Term="description" Bool="true"/>
             <Annotation Term="description0" String="A company" />
-         <Property Name="name" Type="Edm.String"  >
+         <Property Name="name" Type="Edm.String" Nullable="false" >
             <Annotation Term="description" Bool="true"/>
             <Annotation Term="description0" String="The name of the company" />
          </Property>
-         <Property Name="headquarters" Type="org.acme.hr.base.Address"  >
+         <Property Name="headquarters" Type="org.acme.hr.base.Address" Nullable="false" >
          </Property>
          <Property Name="companyProperties" Type="org.acme.hr.CompanyProperties" Nullable="true" >
          </Property>
@@ -4197,7 +4197,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
       <EntityType Name="Equipment" Abstract="true" BaseType="concerto.Asset">
             <Annotation Term="resource" Bool="true"/>
          <Key><PropertyRef Name="serialNumber"/></Key>
-         <Property Name="serialNumber" Type="Edm.String"  >
+         <Property Name="serialNumber" Type="Edm.String" Nullable="false" >
          </Property>
       </EntityType>
       <EnumType Name="LaptopMake">
@@ -4207,53 +4207,53 @@ exports[`codegen #formats check we can convert all formats from namespace versio
          </Member>
       </EnumType>
       <EntityType Name="Laptop"  BaseType="org.acme.hr.Equipment">
-         <Property Name="make" Type="org.acme.hr.LaptopMake"  >
+         <Property Name="make" Type="org.acme.hr.LaptopMake" Nullable="false" >
          </Property>
       </EntityType>
       <EntityType Name="Person" Abstract="true" BaseType="concerto.Participant">
             <Annotation Term="resource" Bool="true"/>
          <Key><PropertyRef Name="email"/></Key>
-         <Property Name="email" Type="Edm.String"  >
+         <Property Name="email" Type="Edm.String" Nullable="false" >
          </Property>
-         <Property Name="firstName" Type="Edm.String"  >
+         <Property Name="firstName" Type="Edm.String" Nullable="false" >
          </Property>
-         <Property Name="lastName" Type="Edm.String"  >
+         <Property Name="lastName" Type="Edm.String" Nullable="false" >
          </Property>
          <Property Name="middleNames" Type="Edm.String" Nullable="true" >
          </Property>
-         <Property Name="homeAddress" Type="org.acme.hr.base.Address"  >
+         <Property Name="homeAddress" Type="org.acme.hr.base.Address" Nullable="false" >
          </Property>
-         <Property Name="ssn" Type="Edm.String"  DefaultValue="000-00-0000">
+         <Property Name="ssn" Type="Edm.String" Nullable="false" DefaultValue="000-00-0000">
          </Property>
-         <Property Name="height" Type="Edm.Double"  >
+         <Property Name="height" Type="Edm.Double" Nullable="false" >
          </Property>
-         <Property Name="dob" Type="Edm.DateTimeOffset"  >
+         <Property Name="dob" Type="Edm.DateTimeOffset" Nullable="false" >
          </Property>
-         <Property Name="nextOfKin" Type="org.acme.hr.NextOfKin"  >
+         <Property Name="nextOfKin" Type="org.acme.hr.NextOfKin" Nullable="false" >
          </Property>
       </EntityType>
       <EntityType Name="Employee"  BaseType="org.acme.hr.Person">
             <Annotation Term="category" Bool="true"/>
             <Annotation Term="category0" String="GeneralCategory" />
-         <Property Name="employeeId" Type="Edm.String"  >
+         <Property Name="employeeId" Type="Edm.String" Nullable="false" >
          </Property>
-         <Property Name="salary" Type="Edm.Int64"  >
+         <Property Name="salary" Type="Edm.Int64" Nullable="false" >
          </Property>
-         <Property Name="numDependents" Type="Edm.Int32"  >
+         <Property Name="numDependents" Type="Edm.Int32" Nullable="false" >
          </Property>
-         <Property Name="retired" Type="Edm.Boolean"  >
+         <Property Name="retired" Type="Edm.Boolean" Nullable="false" >
          </Property>
-         <Property Name="department" Type="org.acme.hr.Department"  >
+         <Property Name="department" Type="org.acme.hr.Department" Nullable="false" >
          </Property>
-         <Property Name="officeAddress" Type="org.acme.hr.base.Address"  >
+         <Property Name="officeAddress" Type="org.acme.hr.base.Address" Nullable="false" >
          </Property>
-         <Property Name="companyAssets" Type="Collection(org.acme.hr.Equipment)"  >
+         <Property Name="companyAssets" Type="Collection(org.acme.hr.Equipment)" Nullable="false" >
          </Property>
          <NavigationProperty Name="manager" Type="org.acme.hr.Manager" Nullable="true">
          </NavigationProperty>
       </EntityType>
       <EntityType Name="Contractor"  BaseType="org.acme.hr.Person">
-         <Property Name="company" Type="org.acme.hr.Company"  >
+         <Property Name="company" Type="org.acme.hr.Company" Nullable="false" >
          </Property>
          <NavigationProperty Name="manager" Type="org.acme.hr.Manager" Nullable="true">
             <Annotation Term="level" Bool="true"/>
@@ -4261,19 +4261,19 @@ exports[`codegen #formats check we can convert all formats from namespace versio
          </NavigationProperty>
       </EntityType>
       <EntityType Name="Manager"  BaseType="org.acme.hr.Employee">
-         <NavigationProperty Name="reports" Type="Collection(org.acme.hr.Person)" Nullable="true">
+         <NavigationProperty Name="reports" Type="Collection(org.acme.hr.Person)" >
          </NavigationProperty>
       </EntityType>
       <ComplexType Name="CompanyEvent"  BaseType="concerto.Event">
       </ComplexType>
       <ComplexType Name="Onboarded"  BaseType="org.acme.hr.CompanyEvent">
-         <NavigationProperty Name="employee" Type="org.acme.hr.Employee" >
+         <NavigationProperty Name="employee" Type="org.acme.hr.Employee" Nullable="false">
          </NavigationProperty>
       </ComplexType>
       <ComplexType Name="ChangeOfAddress"  BaseType="concerto.Transaction">
-         <NavigationProperty Name="Person" Type="org.acme.hr.Person" >
+         <NavigationProperty Name="Person" Type="org.acme.hr.Person" Nullable="false">
          </NavigationProperty>
-         <Property Name="newAddress" Type="org.acme.hr.base.Address"  >
+         <Property Name="newAddress" Type="org.acme.hr.base.Address" Nullable="false" >
          </Property>
       </ComplexType>
    <EntityContainer Name="org.acme.hrService">
