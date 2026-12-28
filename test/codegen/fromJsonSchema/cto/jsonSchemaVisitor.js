@@ -20,6 +20,7 @@ const { assert } = chai;
 const fs = require('fs');
 const path = require('path');
 const Printer = require('@accordproject/concerto-cto').Printer;
+const { ModelManager } = require('@accordproject/concerto-core');
 
 const JsonSchemaVisitor = require(
     '../../../../lib/codegen/fromJsonSchema/cto/jsonSchemaVisitor'
@@ -278,11 +279,38 @@ concept veggie {
 
 concept geographical_location {
   o String name default="home" regex=/[\\w\\s]+/ optional
-  o Double latitude
+  o Double latitude range=[-90.0,90.0]
   o Double longitude range=[-180.0,180.0]
   o Double elevation range=[-11034.0,] optional
   o Integer yearDiscovered range=[,2022] optional
 }`);
+    });
+
+    describe('number limits', () => {
+        const inferField = (property) => {
+            const inferredConcertoJsonModel = JsonSchemaVisitor
+                .parse({ type: 'object', properties: { value: property }, required: ['value'] })
+                .accept(jsonSchemaVisitor, { ...jsonSchemaVisitorParameters });
+            const cto = Printer.toCTO(inferredConcertoJsonModel.models[0]);
+            // Throws an error if the limits are not valid in Concerto
+            new ModelManager().addCTOModel(cto, 'model.cto');
+            return cto.split('\n').find(line => line.startsWith('  o ')).trim();
+        };
+
+        [
+            ['a minimum of 0', { type: 'integer', minimum: 0 }, 'o Integer value range=[0,]'],
+            ['a maximum', { type: 'integer', maximum: 10 }, 'o Integer value range=[,10]'],
+            ['a maximum of 0', { type: 'number', maximum: 0 }, 'o Double value range=[,0.0]'],
+            ['a minimum and a maximum', { type: 'number', minimum: -1.5, maximum: 1.5 }, 'o Double value range=[-1.5,1.5]'],
+            ['exclusive limits', { type: 'integer', exclusiveMinimum: 0, exclusiveMaximum: 10 }, 'o Integer value range=[0,10]'],
+            ['the strictest limits', { type: 'integer', minimum: 1, exclusiveMinimum: 0, maximum: 9, exclusiveMaximum: 10 }, 'o Integer value range=[1,9]'],
+            ['the limits of array items', { type: 'array', items: { type: 'integer', minimum: 0 } }, 'o Integer[] value range=[0,]'],
+            ['fractional limits of an integer', { type: 'integer', minimum: 0.5, maximum: 9.5 }, 'o Integer value range=[1,9]'],
+        ].forEach(([title, property, expected]) => {
+            it(`should generate ${title}`, () => {
+                inferField(property).should.equal(expected);
+            });
+        });
     });
 
     it('should not generate for a simple definition with an unsupported type', async () => {
