@@ -33,6 +33,7 @@ const ModelManager = require('@accordproject/concerto-core').ModelManager;
 const RelationshipDeclaration = require('@accordproject/concerto-core').RelationshipDeclaration;
 const Decorator = require('@accordproject/concerto-core').Decorator;
 const FileWriter = require('@accordproject/concerto-util').FileWriter;
+const InMemoryWriter = require('@accordproject/concerto-util').InMemoryWriter;
 
 let sandbox = sinon.createSandbox();
 
@@ -360,8 +361,8 @@ describe('ODataVisitor', function () {
             oDataVisitor.visitMapDeclaration(mockMapDeclaration, param);
 
             param.fileWriter.writeLine.withArgs(1, '<ComplexType Name="MockMap">').calledOnce.should.be.ok;
-            param.fileWriter.writeLine.withArgs(2, '<Property Name="Key" Type="Edm.String"/>').calledOnce.should.be.ok;
-            param.fileWriter.writeLine.withArgs(2, '<Property Name="Value" Type="Edm.String"/>').calledOnce.should.be.ok;
+            param.fileWriter.writeLine.withArgs(2, '<Property Name="Key" Type="Edm.String" Nullable="false"/>').calledOnce.should.be.ok;
+            param.fileWriter.writeLine.withArgs(2, '<Property Name="Value" Type="Edm.String" Nullable="false"/>').calledOnce.should.be.ok;
             param.fileWriter.writeLine.withArgs(1, '</ComplexType>').calledOnce.should.be.ok;
             isPrimitiveTypeStub.restore();
         });
@@ -401,8 +402,8 @@ describe('ODataVisitor', function () {
             oDataVisitor.visitMapDeclaration(mockMapDeclaration, param);
 
             param.fileWriter.writeLine.withArgs(1, '<ComplexType Name="MockMap">').calledOnce.should.be.ok;
-            param.fileWriter.writeLine.withArgs(2, '<Property Name="Key" Type="Edm.String"/>').calledOnce.should.be.ok;
-            param.fileWriter.writeLine.withArgs(2, '<Property Name="Value" Type="Edm.String"/>').calledOnce.should.be.ok;
+            param.fileWriter.writeLine.withArgs(2, '<Property Name="Key" Type="Edm.String" Nullable="false"/>').calledOnce.should.be.ok;
+            param.fileWriter.writeLine.withArgs(2, '<Property Name="Value" Type="Edm.String" Nullable="false"/>').calledOnce.should.be.ok;
             param.fileWriter.writeLine.withArgs(1, '</ComplexType>').calledOnce.should.be.ok;
             isPrimitiveTypeStub.restore();
             isScalarStub.restore();
@@ -442,8 +443,8 @@ describe('ODataVisitor', function () {
             oDataVisitor.visitMapDeclaration(mockMapDeclaration, param);
 
             param.fileWriter.writeLine.withArgs(1, '<ComplexType Name="MockMap">').calledOnce.should.be.ok;
-            param.fileWriter.writeLine.withArgs(2, '<Property Name="Key" Type="Edm.String"/>').calledOnce.should.be.ok;
-            param.fileWriter.writeLine.withArgs(2, '<Property Name="Value" Type="Edm.String"/>').calledOnce.should.be.ok;
+            param.fileWriter.writeLine.withArgs(2, '<Property Name="Key" Type="Edm.String" Nullable="false"/>').calledOnce.should.be.ok;
+            param.fileWriter.writeLine.withArgs(2, '<Property Name="Value" Type="Edm.String" Nullable="false"/>').calledOnce.should.be.ok;
             param.fileWriter.writeLine.withArgs(1, '</ComplexType>').calledOnce.should.be.ok;
             isPrimitiveTypeStub.restore();
             isScalarStub.restore();
@@ -482,8 +483,8 @@ describe('ODataVisitor', function () {
             oDataVisitor.visitMapDeclaration(mockMapDeclaration, param);
 
             param.fileWriter.writeLine.withArgs(1, '<ComplexType Name="MockMap">').calledOnce.should.be.ok;
-            param.fileWriter.writeLine.withArgs(2, '<Property Name="Key" Type="Edm.String"/>').calledOnce.should.be.ok;
-            param.fileWriter.writeLine.withArgs(2, '<Property Name="Value" Type="com.acme.Person"/>').calledOnce.should.be.ok;
+            param.fileWriter.writeLine.withArgs(2, '<Property Name="Key" Type="Edm.String" Nullable="false"/>').calledOnce.should.be.ok;
+            param.fileWriter.writeLine.withArgs(2, '<Property Name="Value" Type="com.acme.Person" Nullable="false"/>').calledOnce.should.be.ok;
             param.fileWriter.writeLine.withArgs(1, '</ComplexType>').calledOnce.should.be.ok;
             isPrimitiveTypeStub.restore();
             isScalarStub.restore();
@@ -621,7 +622,7 @@ describe('ODataVisitor', function () {
             mockField.isPrimitive.returns(true);
             mockField.getDecorators.returns([mockDecorator]);
             oDataVisitor.visitField(mockField, param);
-            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([3, '<Property Name="name" Type="Edm.String"  >']);
+            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([3, '<Property Name="name" Type="Edm.String" Nullable="false" >']);
         });
 
         it('should write a line for primitive field with default value', () => {
@@ -632,7 +633,7 @@ describe('ODataVisitor', function () {
             mockField.getDefaultValue.returns('this <is> a & default \' "value"');
             mockField.getDecorators.returns([]);
             oDataVisitor.visitField(mockField, param);
-            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([3, '<Property Name="name" Type="Edm.String"  DefaultValue="this &lt;is&gt; a &amp; default &apos; &quot;value&quot;">']);
+            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([3, '<Property Name="name" Type="Edm.String" Nullable="false" DefaultValue="this &lt;is&gt; a &amp; default &apos; &quot;value&quot;">']);
         });
 
         it('should write a line for an optional primitive field', () => {
@@ -654,7 +655,7 @@ describe('ODataVisitor', function () {
             mockField.isArray.returns(true);
             mockField.getDecorators.returns([]);
             oDataVisitor.visitField(mockField, param);
-            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([3, '<Property Name="Bob" Type="Collection(org.acme.Person)"  >']);
+            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([3, '<Property Name="Bob" Type="Collection(org.acme.Person)" Nullable="false" >']);
         });
     });
 
@@ -695,7 +696,7 @@ describe('ODataVisitor', function () {
             mockRelationship.getDecorators.returns([mockDecorator]);
             oDataVisitor.visitRelationship(mockRelationship, param);
 
-            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([3, '<NavigationProperty Name="Bob" Type="org.acme.Person" >']);
+            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([3, '<NavigationProperty Name="Bob" Type="org.acme.Person" Nullable="false">']);
         });
 
         it('should write a line for relationship name and type thats an array', () => {
@@ -723,6 +724,67 @@ describe('ODataVisitor', function () {
         });
     });
 
+
+    describe('nullability and default values', () => {
+        /**
+         * Generates the CSDL for a model.
+         * @param {string} cto - the model
+         * @param {string} file - the name of the generated file to return
+         * @returns {string} the CSDL
+         */
+        function generate(cto, file) {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(cto, 'model.cto');
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(new ODataVisitor(), { fileWriter });
+            return fileWriter.getFilesInMemory().get(file);
+        }
+
+        const csdl = () => generate(`namespace org.acme@1.0.0
+            scalar Code extends String
+            scalar Count extends Integer default=0
+            asset Order identified by orderId {
+                o String orderId
+                o String note optional
+                o String[] tags
+                o String[] labels optional
+                o Integer quantity default=0
+                o Double discount default=0.0
+                o Boolean express default=false
+                o Boolean active default=true
+                o String comment default=""
+                o Code code
+                o Code oldCode optional
+                o Count count
+                --> Order parent
+                --> Order previous optional
+                --> Order[] related
+                --> Order[] others optional
+            }`, 'org.acme.csdl');
+
+        [
+            ['a key', '<Property Name="orderId" Type="Edm.String" Nullable="false" >'],
+            ['an optional field', '<Property Name="note" Type="Edm.String" Nullable="true" >'],
+            ['the items of an array', '<Property Name="tags" Type="Collection(Edm.String)" Nullable="false" >'],
+            ['the items of an optional array', '<Property Name="labels" Type="Collection(Edm.String)" Nullable="false" >'],
+            ['an Integer default of 0', '<Property Name="quantity" Type="Edm.Int32" Nullable="false" DefaultValue="0">'],
+            ['a Double default of 0.0', '<Property Name="discount" Type="Edm.Double" Nullable="false" DefaultValue="0">'],
+            ['a Boolean default of false', '<Property Name="express" Type="Edm.Boolean" Nullable="false" DefaultValue="false">'],
+            ['a Boolean default of true', '<Property Name="active" Type="Edm.Boolean" Nullable="false" DefaultValue="true">'],
+            ['an empty String default', '<Property Name="comment" Type="Edm.String" Nullable="false" DefaultValue="">'],
+            ['a scalar field', '<Property Name="code" Type="Edm.String" Nullable="false" >'],
+            ['an optional scalar field', '<Property Name="oldCode" Type="Edm.String" Nullable="true" >'],
+            ['a scalar default of 0', '<Property Name="count" Type="Edm.Int32" Nullable="false" DefaultValue="0">'],
+            ['a relationship', '<NavigationProperty Name="parent" Type="org.acme.Order" Nullable="false">'],
+            ['an optional relationship', '<NavigationProperty Name="previous" Type="org.acme.Order" Nullable="true">'],
+            ['an array of relationships', '<NavigationProperty Name="related" Type="Collection(org.acme.Order)" >'],
+            ['an optional array of relationships', '<NavigationProperty Name="others" Type="Collection(org.acme.Order)" >'],
+        ].forEach(([description, line]) => {
+            it(`should write ${description}`, () => {
+                csdl().should.include(line);
+            });
+        });
+    });
 
     describe('visitDecorator', () => {
         let param;
