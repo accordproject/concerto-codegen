@@ -33,6 +33,7 @@ const ModelManager = require('@accordproject/concerto-core').ModelManager;
 const RelationshipDeclaration = require('@accordproject/concerto-core').RelationshipDeclaration;
 const Decorator = require('@accordproject/concerto-core').Decorator;
 const FileWriter = require('@accordproject/concerto-util').FileWriter;
+const InMemoryWriter = require('@accordproject/concerto-util').InMemoryWriter;
 
 let sandbox = sinon.createSandbox();
 
@@ -256,7 +257,7 @@ describe('ODataVisitor', function () {
             oDataVisitor.visitModelFile(mockModelFile, param);
 
             param.fileWriter.openFile.withArgs('org.acme.csdl').calledOnce.should.be.ok;
-            param.fileWriter.writeLine.callCount.should.deep.equal(15);
+            param.fileWriter.writeLine.callCount.should.deep.equal(13);
             param.fileWriter.writeLine.getCall(0).args.should.deep.equal([0, '<?xml version="1.0"?>']);
             param.fileWriter.writeLine.getCall(1).args.should.deep.equal([0, '<edmx:Edmx xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx" Version="4.0">']);
             param.fileWriter.writeLine.getCall(2).args.should.deep.equal([0, '<edmx:Reference Uri="http://docs.oasis-open.org/odata/odata/v4.0/cs01/vocabularies/Org.OData.Core.V1.xml">']);
@@ -267,11 +268,9 @@ describe('ODataVisitor', function () {
             param.fileWriter.writeLine.getCall(7).args.should.deep.equal([0, '</edmx:Reference>']);
             param.fileWriter.writeLine.getCall(8).args.should.deep.equal([0, '<edmx:DataServices>']);
             param.fileWriter.writeLine.getCall(9).args.should.deep.equal([1, '<Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="org.acme">']);
-            param.fileWriter.writeLine.getCall(10).args.should.deep.equal([1, '<EntityContainer Name="org.acmeService">']);
-            param.fileWriter.writeLine.getCall(11).args.should.deep.equal([1, '</EntityContainer>']);
-            param.fileWriter.writeLine.getCall(12).args.should.deep.equal([1, '</Schema>']);
-            param.fileWriter.writeLine.getCall(13).args.should.deep.equal([0, '</edmx:DataServices>']);
-            param.fileWriter.writeLine.getCall(14).args.should.deep.equal([0, '</edmx:Edmx>']);
+            param.fileWriter.writeLine.getCall(10).args.should.deep.equal([1, '</Schema>']);
+            param.fileWriter.writeLine.getCall(11).args.should.deep.equal([0, '</edmx:DataServices>']);
+            param.fileWriter.writeLine.getCall(12).args.should.deep.equal([0, '</edmx:Edmx>']);
             param.fileWriter.closeFile.calledOnce.should.be.ok;
 
             acceptSpy.withArgs(oDataVisitor, param).calledThrice.should.be.ok;
@@ -300,7 +299,40 @@ describe('ODataVisitor', function () {
             mockModelFile.getImports.returns([]);
 
             oDataVisitor.visitModelFile(mockModelFile, param);
+            param.fileWriter.writeLine.getCall(7).args.should.deep.equal([1, '<EntityContainer Name="org_acmeService">']);
             param.fileWriter.writeLine.getCall(8).args.should.deep.equal([2, '<EntitySet Name="TestIdentifiable" EntityType="org.acme.TestIdentifiable"/>']);
+        });
+    });
+
+    describe('entity container', () => {
+        /**
+         * Generates the CSDL for a model.
+         * @param {string} cto - the model
+         * @param {string} file - the name of the generated file to return
+         * @returns {string} the CSDL
+         */
+        function generate(cto, file) {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(cto, 'model.cto');
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(new ODataVisitor(), { fileWriter });
+            return fileWriter.getFilesInMemory().get(file);
+        }
+
+        it('should not use dots in the name of the entity container', () => {
+            const csdl = generate(`namespace org.acme.hr@1.0.0
+                asset Laptop identified by serial { o String serial }`, 'org.acme.hr.csdl');
+            csdl.should.include('<EntityContainer Name="org_acme_hrService">');
+            csdl.should.include('<EntitySet Name="Laptop" EntityType="org.acme.hr.Laptop"/>');
+        });
+
+        it('should leave out the entity container if there are no entity sets', () => {
+            const csdl = generate(`namespace org.acme@1.0.0
+                abstract asset Device identified by serial { o String serial }
+                concept Address { o String city }
+                map Phones { o String o String }`, 'org.acme.csdl');
+            csdl.should.not.include('EntityContainer');
+            csdl.should.include('<ComplexType Name="Address"');
         });
     });
 
