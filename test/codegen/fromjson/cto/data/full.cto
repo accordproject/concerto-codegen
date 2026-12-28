@@ -16,7 +16,7 @@ concept Children {
    o String missing optional
    o Pet pet 
    o String[] favoriteColors 
-   o Integer[] favoriteNumbers 
+   o Double[] favoriteNumbers 
    o String[] mixed 
    o String[] arrayOfNull 
    o String[] emptyArray 
@@ -28,11 +28,11 @@ concept Pet {
    o String breed 
 }
 concept Stuff {
-   o String ssn 
-   o String firstName 
-   o String sku 
-   o Double price 
-   o Pet product 
+   o String ssn optional
+   o String firstName optional
+   o String sku optional
+   o Double price optional
+   o Pet product optional
 }
 concept Company {
    o String name 
