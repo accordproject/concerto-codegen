@@ -234,7 +234,7 @@
                         {
                             "$class": "concerto.metamodel@1.0.0.ObjectProperty",
                             "name": "data",
-                            "isArray": false,
+                            "isArray": true,
                             "isOptional": false,
                             "type": {
                                 "$class": "concerto.metamodel@1.0.0.TypeIdentifier",
@@ -8220,7 +8220,7 @@
                         {
                             "$class": "concerto.metamodel@1.0.0.ObjectProperty",
                             "name": "data",
-                            "isArray": false,
+                            "isArray": true,
                             "isOptional": false,
                             "type": {
                                 "$class": "concerto.metamodel@1.0.0.TypeIdentifier",
@@ -13764,7 +13764,7 @@
                         {
                             "$class": "concerto.metamodel@1.0.0.StringProperty",
                             "name": "account_tax_ids",
-                            "isArray": false,
+                            "isArray": true,
                             "isOptional": true
                         },
                         {
@@ -13978,7 +13978,7 @@
                         {
                             "$class": "concerto.metamodel@1.0.0.StringProperty",
                             "name": "discounts",
-                            "isArray": false,
+                            "isArray": true,
                             "isOptional": true
                         },
                         {
@@ -15111,7 +15111,7 @@
                         {
                             "$class": "concerto.metamodel@1.0.0.StringProperty",
                             "name": "discounts",
-                            "isArray": false,
+                            "isArray": true,
                             "isOptional": true
                         },
                         {
@@ -26374,7 +26374,7 @@
                         {
                             "$class": "concerto.metamodel@1.0.0.StringProperty",
                             "name": "discounts",
-                            "isArray": false,
+                            "isArray": true,
                             "isOptional": true
                         },
                         {
@@ -37592,7 +37592,7 @@
                         {
                             "$class": "concerto.metamodel@1.0.0.StringProperty",
                             "name": "account_tax_ids",
-                            "isArray": false,
+                            "isArray": true,
                             "isOptional": true
                         },
                         {
@@ -41196,7 +41196,7 @@
                         {
                             "$class": "concerto.metamodel@1.0.0.StringProperty",
                             "name": "default_tax_rates",
-                            "isArray": false,
+                            "isArray": true,
                             "isOptional": true
                         },
                         {
@@ -41208,7 +41208,7 @@
                         {
                             "$class": "concerto.metamodel@1.0.0.StringProperty",
                             "name": "discounts",
-                            "isArray": false,
+                            "isArray": true,
                             "isOptional": false
                         },
                         {

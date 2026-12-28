@@ -446,6 +446,59 @@ concept Foo {
         inferredConcertoModel.should.equal('namespace com.test@1.0.0');
     });
 
+    ['anyOf', 'oneOf', 'allOf'].forEach((keyword) => {
+        it(`should generate for a property and for array items with ${keyword}`, async () => {
+            const inferredConcertoJsonModel = JsonSchemaVisitor
+                .parse({
+                    definitions: {
+                        Address: {
+                            type: 'object',
+                            properties: { city: { type: 'string' } }
+                        },
+                        Person: {
+                            type: 'object',
+                            properties: {
+                                home: {
+                                    description: 'Home address',
+                                    [keyword]: [{ $ref: '#/definitions/Address' }]
+                                },
+                                previous: {
+                                    type: 'array',
+                                    items: {
+                                        [keyword]: [{ $ref: '#/definitions/Address' }]
+                                    }
+                                },
+                                names: {
+                                    type: 'array',
+                                    items: { [keyword]: [{ type: 'string' }] }
+                                }
+                            },
+                            required: ['home', 'previous']
+                        }
+                    }
+                })
+                .accept(
+                    jsonSchemaVisitor, { ...jsonSchemaVisitorParameters }
+                );
+
+            const inferredConcertoModel = Printer.toCTO(
+                inferredConcertoJsonModel.models[0]
+            );
+
+            inferredConcertoModel.should.equal(`namespace com.test@1.0.0
+
+concept Address {
+  o String city optional
+}
+
+concept Person {
+  o Address home
+  o Address[] previous
+  o String[] names optional
+}`);
+        });
+    });
+
     it('should generate Concerto for a JSON schema generated from TypeScript shapes', async () => {
         const schema = JSON.parse(
             fs.readFileSync(

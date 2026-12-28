@@ -34,7 +34,7 @@ enum components$_schemas$_account$_properties$_business_type {
 }
 
 concept components$_schemas$_account$_properties$_external_accounts {
-  o bank_account data
+  o bank_account[] data
   o Boolean has_more
   o components$_schemas$_account$_properties$_external_accounts$_properties$_object object
   o String url
@@ -1776,7 +1776,7 @@ enum components$_schemas$_customer$_properties$_object {
 }
 
 concept components$_schemas$_customer$_properties$_sources {
-  o bank_account data
+  o bank_account[] data
   o Boolean has_more
   o components$_schemas$_customer$_properties$_sources$_properties$_object object
   o String url
@@ -3041,7 +3041,7 @@ enum components$_schemas$_inbound_transfers_payment_method_details_us_bank_accou
 concept invoice {
   o String account_country optional
   o String account_name optional
-  o String account_tax_ids optional
+  o String[] account_tax_ids optional
   o Integer amount_due
   o Integer amount_paid
   o Integer amount_remaining
@@ -3070,7 +3070,7 @@ concept invoice {
   o tax_rate[] default_tax_rates
   o String description optional
   o discount discount optional
-  o String discounts optional
+  o String[] discounts optional
   o Integer due_date optional
   o Integer ending_balance optional
   o String footer optional
@@ -3328,7 +3328,7 @@ concept invoiceitem {
   o Integer date
   o String description optional
   o Boolean discountable
-  o String discounts optional
+  o String[] discounts optional
   o String id
   o String invoice optional
   o Boolean livemode
@@ -5989,7 +5989,7 @@ concept line_item {
   o String description optional
   o discounts_resource_discount_amount[] discount_amounts optional
   o Boolean discountable
-  o String discounts optional
+  o String[] discounts optional
   o String id
   o String invoice_item optional
   o Boolean livemode
@@ -8531,7 +8531,7 @@ concept payment_pages_checkout_session_invoice_creation {
 }
 
 concept payment_pages_checkout_session_invoice_settings {
-  o String account_tax_ids optional
+  o String[] account_tax_ids optional
   o invoice_setting_custom_field[] custom_fields optional
   o String description optional
   o String footer optional
@@ -9331,9 +9331,9 @@ concept quote {
   o Integer created
   o String currency optional
   o String customer optional
-  o String default_tax_rates optional
+  o String[] default_tax_rates optional
   o String description optional
-  o String discounts
+  o String[] discounts
   o Integer expires_at
   o String footer optional
   o quotes_resource_from_quote from_quote optional
