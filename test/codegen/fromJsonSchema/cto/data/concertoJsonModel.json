@@ -40,7 +40,11 @@
                             "$class": "concerto.metamodel@1.0.0.IntegerProperty",
                             "name": "age",
                             "isArray": false,
-                            "isOptional": false
+                            "isOptional": false,
+                            "validator": {
+                                "$class": "concerto.metamodel@1.0.0.IntegerDomainValidator",
+                                "lower": 0
+                            }
                         },
                         {
                             "$class": "concerto.metamodel@1.0.0.DoubleProperty",
@@ -242,7 +246,11 @@
                             "$class": "concerto.metamodel@1.0.0.DoubleProperty",
                             "name": "price",
                             "isArray": false,
-                            "isOptional": false
+                            "isOptional": false,
+                            "validator": {
+                                "$class": "concerto.metamodel@1.0.0.DoubleDomainValidator",
+                                "lower": 0
+                            }
                         },
                         {
                             "$class": "concerto.metamodel@1.0.0.ObjectProperty",
@@ -310,6 +318,7 @@
                             "isOptional": false,
                             "validator": {
                                 "$class": "concerto.metamodel@1.0.0.IntegerDomainValidator",
+                                "lower": 0,
                                 "upper": 150
                             }
                         },

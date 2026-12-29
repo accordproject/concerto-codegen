@@ -190,4 +190,33 @@ describe('OpenApiVisitor', function () {
             expect(inferredConcertoModel).toMatchSnapshot();
         }
     );
+
+    describe('exclusive limits of OpenAPI 3.0, which are booleans', () => {
+        const inferField = (schema) => {
+            const inferredConcertoJsonModel = OpenApiVisitor
+                .parse({
+                    openapi: '3.0.0',
+                    info: { title: 'Test', version: '1.0.0' },
+                    paths: {},
+                    components: {
+                        schemas: {
+                            Item: { type: 'object', properties: { value: schema }, required: ['value'] },
+                        },
+                    },
+                })
+                .accept(openApiVisitor, openApiVisitorParameters);
+            const cto = Printer.toCTO(inferredConcertoJsonModel.models[0]);
+            return cto.split('\n').find(line => line.includes(' value')).trim();
+        };
+
+        [
+            [{ type: 'integer', minimum: 0, exclusiveMinimum: true, maximum: 10, exclusiveMaximum: true }, 'o Integer value range=[0,10]'],
+            [{ type: 'number', minimum: 0, exclusiveMinimum: true, maximum: 10, exclusiveMaximum: true }, 'o Double value range=[0.0,10.0]'],
+            [{ type: 'number', maximum: 10, exclusiveMaximum: false }, 'o Double value range=[,10.0]'],
+        ].forEach(([schema, expected]) => {
+            it(`should generate ${expected}`, () => {
+                inferField(schema).should.equal(expected);
+            });
+        });
+    });
 });
