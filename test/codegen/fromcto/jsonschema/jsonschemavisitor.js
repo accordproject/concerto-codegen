@@ -868,5 +868,48 @@ concept Account {
             expect(schema.required).to.not.include('balance');
             expect(schema.required).to.not.include('active');
         });
+
+        it('excludes scalar-typed fields with declaration or field defaults when defaultsAreOptional is true and preserves field-level default overrides', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+namespace test.scalar.defaults@1.0.0
+
+scalar Code extends String default="ABC"
+scalar Count extends Integer default=0
+scalar Flag extends Boolean default=false
+
+concept Order {
+  o Code code
+  o Count count
+  o Flag flag
+  o Code overriddenCode default="XYZ"
+  o Code[] codes
+}
+`);
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, {
+                rootType: 'test.scalar.defaults@1.0.0.Order',
+                includeTypeTag: false,
+                defaultsAreOptional: true,
+            });
+
+            expect(schema.properties.code.default).to.equal('ABC');
+            expect(schema.properties.count.default).to.equal(0);
+            expect(schema.properties.flag.default).to.equal(false);
+            expect(schema.properties.overriddenCode.default).to.equal('XYZ');
+
+            // Defaulted non-array scalar properties are excluded from required
+            expect(schema.required).to.not.include('code');
+            expect(schema.required).to.not.include('count');
+            expect(schema.required).to.not.include('flag');
+            expect(schema.required).to.not.include('overriddenCode');
+            // Array of defaulted scalars has no array-level default, so stays required
+            expect(schema.required).to.include('codes');
+
+            const ajv = new Ajv();
+            const validate = ajv.compile(schema);
+            expect(validate({ codes: ['ABC'] })).to.equal(true);
+            expect(validate({})).to.equal(false);
+        });
     });
 });
