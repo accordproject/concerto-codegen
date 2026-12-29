@@ -214,6 +214,7 @@ describe('ODataVisitor', function () {
 
             let mockModelManager = sinon.createStubInstance(ModelManager);
             mockModelManager.isModelManager.returns(true);
+            mockModelManager.getModelFiles.returns([]);
 
             let mockClassDeclaration = sinon.createStubInstance(ClassDeclaration);
             mockClassDeclaration.isEnum.returns(false);
@@ -282,6 +283,7 @@ describe('ODataVisitor', function () {
 
             let mockModelManager = sinon.createStubInstance(ModelManager);
             mockModelManager.isModelManager.returns(true);
+            mockModelManager.getModelFiles.returns([]);
 
             let mockClassDeclaration = sinon.createStubInstance(ClassDeclaration);
             mockClassDeclaration.isEnum.returns(false);
@@ -800,6 +802,24 @@ describe('ODataVisitor', function () {
 
         it('should not write a schema for the terms if there are no decorators', () => {
             generate('concept Order { o String id }').should.not.include('org.acme.decorators');
+        });
+
+        it('should not use the name of an existing namespace for the terms', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel('namespace org.acme@1.0.0\n@label("x") concept Order {}');
+            modelManager.addCTOModel('namespace org.acme.decorators@1.0.0\n@label("y") concept label {}');
+            modelManager.addCTOModel('namespace org.acme.decorators_@1.0.0\nconcept Other {}');
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(new ODataVisitor(), { fileWriter });
+
+            const files = fileWriter.getFilesInMemory();
+            const schemas = [...files.values()].flatMap(csdl => [...csdl.matchAll(/<Schema .*Namespace="(.*)">/g)].map(match => match[1]));
+            schemas.filter(name => name.startsWith('org.acme')).should.have.members([
+                'org.acme', 'org.acme.decorators__',
+                'org.acme.decorators', 'org.acme.decorators.decorators',
+                'org.acme.decorators_',
+            ]);
+            files.get('org.acme.csdl').should.include('<Annotation Term="org.acme.decorators__.label0" String="x" />');
         });
 
         it('should write a member for an enum without values', () => {
