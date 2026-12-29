@@ -529,7 +529,7 @@ describe('RustVisitor', function () {
                     [1, 'pub _class: String,'],
                     [1, ''],
                     [1, '#[serde(flatten)]'],
-                    [1, 'pub extension_data: std::collections::HashMap<String, serde_json::Value>,'],
+                    [1, 'pub extension_data: serde_json::Map<String, serde_json::Value>,'],
                     [0, '}'],
                     [0, ''],
                 ]);
@@ -567,7 +567,7 @@ describe('RustVisitor', function () {
             concept Dog extends Animal { o String breed }
             asset Kennel identified by id { o String id }
             `);
-            const field = 'pub extension_data: std::collections::HashMap<String, serde_json::Value>,';
+            const field = 'pub extension_data: serde_json::Map<String, serde_json::Value>,';
             ['Animal', 'Dog', 'Kennel'].forEach((name) => {
                 const struct = file.split(`pub struct ${name} {`)[1].split('\n}')[0];
                 struct.should.include(`#[serde(flatten)]\n   ${field}`);
@@ -584,7 +584,7 @@ describe('RustVisitor', function () {
             `);
             file.should.include('pub extension_data: String,');
             file.should.include('pub extension_data_: String,');
-            file.should.include('pub extension_data__: std::collections::HashMap<String, serde_json::Value>,');
+            file.should.include('pub extension_data__: serde_json::Map<String, serde_json::Value>,');
         });
 
         it('should rename the field when a relationship already uses its name', () => {
@@ -595,7 +595,7 @@ describe('RustVisitor', function () {
             `);
             const struct = file.split('pub struct Dog {')[1].split('\n}')[0];
             struct.should.include('pub extension_data: Kennel,');
-            struct.should.include('pub extension_data_: std::collections::HashMap<String, serde_json::Value>,');
+            struct.should.include('pub extension_data_: serde_json::Map<String, serde_json::Value>,');
         });
 
         it('should use fully qualified paths instead of adding imports', () => {
@@ -603,7 +603,6 @@ describe('RustVisitor', function () {
             namespace org.acme@1.0.0
             concept Dog { o String name }
             `);
-            file.should.not.include('use std::collections::HashMap;');
             file.should.not.include('use serde_json');
         });
     });

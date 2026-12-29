@@ -404,9 +404,10 @@ concept B { --> Base r }`,
             // does not declare, and so does a Person written by a newer model version.
             // The AST of the model above goes through the nested Model and Declaration
             // structs, and its MapDeclaration then through MapKeyType and MapValueType.
+            // Undeclared properties are written back in a stable, sorted order.
             fs.writeFileSync(path.join(src, 'main.rs'), [
                 'use verify::concerto_metamodel_1_0_0::{ Declaration, MapDeclaration, Model };',
-                'use verify::org_acme_1_0_0::Person;',
+                'use verify::org_acme_1_0_0::{ Address, Person };',
                 '',
                 'fn round_trip<T: serde::de::DeserializeOwned + serde::Serialize>(json: &str) -> T {',
                 '    let value: T = serde_json::from_str(json).unwrap();',
@@ -433,6 +434,8 @@ concept B { --> Base r }`,
                 '    assert!(map.key.extension_data.is_empty());',
                 '    assert_eq!(map.value._class, "concerto.metamodel@1.0.0.ObjectMapValueType");',
                 '    assert_eq!(map.value.extension_data["type"]["name"], "Address");',
+                '    let address: Address = serde_json::from_str(r#"{"$class":"org.acme@1.0.0.Address","zip":"D01","city":"Dublin","county":"Dublin","country":"IE"}"#).unwrap();',
+                '    assert_eq!(serde_json::to_string(&address).unwrap(), r#"{"$class":"org.acme@1.0.0.Address","city":"Dublin","country":"IE","county":"Dublin","zip":"D01"}"#);',
                 '}',
                 '',
             ].join('\n'));
