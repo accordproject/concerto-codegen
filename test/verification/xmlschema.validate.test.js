@@ -154,6 +154,7 @@ map Scores {
 concept Person {
     o String name length=[1,10] regex=/^[A-Z]/
     o Integer age range=[0,150]
+    o Long id range=[0,9223372036854775807]
     o Double rating range=[0.5,5.0] optional
     o SSN ssn
     o String[] tags regex=/^[a-z]+$/
@@ -163,6 +164,7 @@ concept Person {
         const PERSON = {
             name: 'Ada',
             age: '36',
+            id: '1',
             rating: '4.5',
             ssn: '123-45-6789',
             tags: ['x', 'yz'],
@@ -185,6 +187,7 @@ concept Person {
                 '<Person xmlns="org.acme">',
                 element('name', person.name),
                 element('age', person.age),
+                element('id', person.id),
                 element('rating', person.rating),
                 element('ssn', person.ssn),
                 ...person.tags.map((tag) => element('tags', tag)),
@@ -195,7 +198,7 @@ concept Person {
 
         const ACCEPTED = [
             ['a Person whose values meet every validator', {}],
-            ['the bounds of each range', { age: '0', rating: '5.0' }],
+            ['the bounds of each range', { age: '0', id: '9223372036854775807', rating: '5.0' }],
             ['a name of the minimum length', { name: 'A' }],
             ['a name of the maximum length', { name: 'Abcdefghij' }],
             ['a name with a line break after the character that the regex matches', { name: 'A\nb' }],
@@ -208,6 +211,7 @@ concept Person {
             ['a name that does not match the regex', { name: 'ada' }, 'pattern'],
             ['an age below the range', { age: '-1' }, 'minInclusive'],
             ['an age above the range', { age: '151' }, 'maxInclusive'],
+            ['an id below the range', { id: '-1' }, 'minInclusive'],
             ['a rating below the range', { rating: '0.4' }, 'minInclusive'],
             ['an SSN that does not match the regex of the scalar', { ssn: '123-45-678' }, 'pattern'],
             ['an SSN with a suffix that the anchored regex does not allow', { ssn: '123-45-6789x' }, 'pattern'],

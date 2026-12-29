@@ -1155,6 +1155,42 @@ describe('XmlSchemaVisitor', function () {
             facetLines(fileWriter).should.deep.equal(['<xs:minInclusive value="5"/>']);
         });
 
+        it('should leave out the bounds that cannot be written as values of the type', () => {
+            [
+                // JavaScript reads -9223372036854775808 and 9223372036854775807 as -(2^63) and 2^63
+                ['Long', 'xs:long', -(2 ** 63), 2 ** 63],
+                // and writes integers from 1e21 with an exponent
+                ['Integer', 'xs:integer', -1e21, 1e21],
+                ['Double', 'xs:double', -Infinity, Infinity],
+            ].forEach(([type, xsType, lower, upper]) => {
+                const fileWriter = sinon.createStubInstance(FileWriter);
+                xmlSchemaVisitor.visitField(mockNumberField(type, lower, upper), { fileWriter });
+
+                fileWriter.writeLine.args.should.deep.equal([
+                    [2, `<xs:element name="Bob" type="${xsType}"/>`],
+                ]);
+            });
+
+            xmlSchemaVisitor.visitField(mockNumberField('Long', 0, 2 ** 63), { fileWriter: mockFileWriter });
+            facetLines(mockFileWriter).should.deep.equal(['<xs:minInclusive value="0"/>']);
+        });
+
+        it('should write the bounds that are inside the limits of the type', () => {
+            [
+                ['Long', 1024 - 2 ** 63, 2 ** 63 - 1024, '-9223372036854775000', '9223372036854775000'],
+                ['Integer', -1e20, 1e20, '-100000000000000000000', '100000000000000000000'],
+                ['Double', -1e21, 1e21, '-1e+21', '1e+21'],
+            ].forEach(([type, lower, upper, lowerValue, upperValue]) => {
+                const fileWriter = sinon.createStubInstance(FileWriter);
+                xmlSchemaVisitor.visitField(mockNumberField(type, lower, upper), { fileWriter });
+
+                facetLines(fileWriter).should.deep.equal([
+                    `<xs:minInclusive value="${lowerValue}"/>`,
+                    `<xs:maxInclusive value="${upperValue}"/>`,
+                ]);
+            });
+        });
+
         it('should write facets for an optional array field with a validator', () => {
             const mockField = mockStringField({ regex: /^[a-z]+$/ });
             mockField.isArray.returns(true);
@@ -1454,6 +1490,8 @@ concept Person {
             [/^[-a-]$/, '[\\-a\\-]'],
             [/^[\d-z]$/, '[0-9\\-z]'],
             [/^[\t\n]$/, '[\\t\\n]'],
+            [/^[\s\S]{1,500}$/, '[\\s\\S]{1,500}'],
+            [/^[\D\d][\w\W][\S\s]$/, '[\\s\\S][\\s\\S][\\s\\S]'],
             // groups and quantifiers
             [/^(?:ab)+?c{2,3}?d*?e??f{2,}$/, '(ab)+c{2,3}d*e?f{2,}'],
             [new RegExp('^\u{1F600}+$', 'u'), '\u{1F600}+'],
@@ -1494,6 +1532,9 @@ concept Person {
             /^[\D]$/,
             /^[\W]$/,
             /^[\S]$/,
+            /^[\s\D]$/,
+            /^[\s\S\n]$/,
+            /^[^\s\S]$/,
             /^[\b]$/,
             /^[\--z]$/,
             new RegExp('^\u{1F600}$'),
