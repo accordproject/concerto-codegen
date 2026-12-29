@@ -59,5 +59,12 @@ describe('inferModel', function () {
                 inferAndValidate(json).should.deep.equal(expected);
             });
         });
+
+        it('should not read inherited properties for a missing field', () => {
+            const cto = inferModel('org.acme@1.0.0', 'Root', { items: [{ constructor: 'a', toString: 'b' }, {}] });
+            cto.should.include('o String constructor optional');
+            cto.should.include('o String toString optional');
+            cto.should.not.include('concept Constructor');
+        });
     });
 });
