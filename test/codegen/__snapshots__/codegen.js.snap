@@ -4086,6 +4086,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
          </Property>
       </ComplexType>
       <EnumType Name="Level">
+         <Member Name="UNSPECIFIED"/>
       </EnumType>
    <EntityContainer Name="org.acme.hr.baseService">
    </EntityContainer>
@@ -4116,10 +4117,10 @@ exports[`codegen #formats check we can convert all formats from namespace versio
 <edmx:DataServices>
    <Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="org.acme.hr">
       <ComplexType Name="pii"  BaseType="concerto.decorator.Decorator">
-            <Annotation Term="example" Bool="true"/>
-            <Annotation Term="example0" String="@pii(true, GeneralCategory)" />
-            <Annotation Term="usedBy" Bool="true"/>
-            <Annotation Term="usedBy0" String="Everyone" />
+            <Annotation Term="org.acme.hr.decorators.example" Bool="true"/>
+            <Annotation Term="org.acme.hr.decorators.example0" String="@pii(true, GeneralCategory)" />
+            <Annotation Term="org.acme.hr.decorators.usedBy" Bool="true"/>
+            <Annotation Term="org.acme.hr.decorators.usedBy0" String="Everyone" />
          <Property Name="isPii" Type="Edm.Boolean"  >
          </Property>
          <Property Name="category" Type="org.acme.hr.base.Category"  >
@@ -4127,9 +4128,9 @@ exports[`codegen #formats check we can convert all formats from namespace versio
       </ComplexType>
       <ComplexType Name="Info"  BaseType="concerto.Concept">
          <Property Name="name" Type="Edm.String"  >
-            <Annotation Term="pii" Bool="true"/>
-            <Annotation Term="pii0" Bool="false" />
-            <Annotation Term="pii1" String="Category" />
+            <Annotation Term="org.acme.hr.decorators.pii" Bool="true"/>
+            <Annotation Term="org.acme.hr.decorators.pii0" Bool="false" />
+            <Annotation Term="org.acme.hr.decorators.pii1" String="Category" />
          </Property>
       </ComplexType>
    <ComplexType Name="CompanyProperties">
@@ -4157,19 +4158,19 @@ exports[`codegen #formats check we can convert all formats from namespace versio
       <Property Name="Value" Type="org.acme.hr.Employee"/>
    </ComplexType>
       <ComplexType Name="Company"  BaseType="concerto.Concept">
-            <Annotation Term="description" Bool="true"/>
-            <Annotation Term="description0" String="A company" />
+            <Annotation Term="org.acme.hr.decorators.description" Bool="true"/>
+            <Annotation Term="org.acme.hr.decorators.description0" String="A company" />
          <Property Name="name" Type="Edm.String"  >
-            <Annotation Term="description" Bool="true"/>
-            <Annotation Term="description0" String="The name of the company" />
+            <Annotation Term="org.acme.hr.decorators.description" Bool="true"/>
+            <Annotation Term="org.acme.hr.decorators.description0" String="The name of the company" />
          </Property>
          <Property Name="headquarters" Type="org.acme.hr.base.Address"  >
          </Property>
          <Property Name="companyProperties" Type="org.acme.hr.CompanyProperties" Nullable="true" >
          </Property>
          <Property Name="employeeDirectory" Type="org.acme.hr.EmployeeDirectory" Nullable="true" >
-            <Annotation Term="category" Bool="true"/>
-            <Annotation Term="category0" String="GeneralCategory" />
+            <Annotation Term="org.acme.hr.decorators.category" Bool="true"/>
+            <Annotation Term="org.acme.hr.decorators.category0" String="GeneralCategory" />
          </Property>
          <Property Name="employeeTShirtSizes" Type="org.acme.hr.base.EmployeeTShirtSizes" Nullable="true" >
          </Property>
@@ -4180,8 +4181,8 @@ exports[`codegen #formats check we can convert all formats from namespace versio
       </ComplexType>
       <EnumType Name="Department">
          <Member Name="Sales">
-            <Annotation Term="category" Bool="true"/>
-            <Annotation Term="category0" String="GeneralCategory" />
+            <Annotation Term="org.acme.hr.decorators.category" Bool="true"/>
+            <Annotation Term="org.acme.hr.decorators.category0" String="GeneralCategory" />
          </Member>
          <Member Name="Marketing">
          </Member>
@@ -4195,7 +4196,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
          </Member>
       </EnumType>
       <EntityType Name="Equipment" Abstract="true" BaseType="concerto.Asset">
-            <Annotation Term="resource" Bool="true"/>
+            <Annotation Term="org.acme.hr.decorators.resource" Bool="true"/>
          <Key><PropertyRef Name="serialNumber"/></Key>
          <Property Name="serialNumber" Type="Edm.String"  >
          </Property>
@@ -4211,7 +4212,7 @@ exports[`codegen #formats check we can convert all formats from namespace versio
          </Property>
       </EntityType>
       <EntityType Name="Person" Abstract="true" BaseType="concerto.Participant">
-            <Annotation Term="resource" Bool="true"/>
+            <Annotation Term="org.acme.hr.decorators.resource" Bool="true"/>
          <Key><PropertyRef Name="email"/></Key>
          <Property Name="email" Type="Edm.String"  >
          </Property>
@@ -4233,8 +4234,8 @@ exports[`codegen #formats check we can convert all formats from namespace versio
          </Property>
       </EntityType>
       <EntityType Name="Employee"  BaseType="org.acme.hr.Person">
-            <Annotation Term="category" Bool="true"/>
-            <Annotation Term="category0" String="GeneralCategory" />
+            <Annotation Term="org.acme.hr.decorators.category" Bool="true"/>
+            <Annotation Term="org.acme.hr.decorators.category0" String="GeneralCategory" />
          <Property Name="employeeId" Type="Edm.String"  >
          </Property>
          <Property Name="salary" Type="Edm.Int64"  >
@@ -4256,8 +4257,8 @@ exports[`codegen #formats check we can convert all formats from namespace versio
          <Property Name="company" Type="org.acme.hr.Company"  >
          </Property>
          <NavigationProperty Name="manager" Type="org.acme.hr.Manager" Nullable="true">
-            <Annotation Term="level" Bool="true"/>
-            <Annotation Term="level0" String="Level" />
+            <Annotation Term="org.acme.hr.decorators.level" Bool="true"/>
+            <Annotation Term="org.acme.hr.decorators.level0" String="Level" />
          </NavigationProperty>
       </EntityType>
       <EntityType Name="Manager"  BaseType="org.acme.hr.Employee">
@@ -4282,6 +4283,22 @@ exports[`codegen #formats check we can convert all formats from namespace versio
       <EntitySet Name="Contractor" EntityType="org.acme.hr.Contractor"/>
       <EntitySet Name="Manager" EntityType="org.acme.hr.Manager"/>
    </EntityContainer>
+   </Schema>
+   <Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="org.acme.hr.decorators">
+      <Term Name="example" Type="Edm.Boolean"/>
+      <Term Name="example0" Type="Edm.String"/>
+      <Term Name="usedBy" Type="Edm.Boolean"/>
+      <Term Name="usedBy0" Type="Edm.String"/>
+      <Term Name="pii" Type="Edm.Boolean"/>
+      <Term Name="pii0" Type="Edm.Boolean"/>
+      <Term Name="pii1" Type="Edm.String"/>
+      <Term Name="description" Type="Edm.Boolean"/>
+      <Term Name="description0" Type="Edm.String"/>
+      <Term Name="category" Type="Edm.Boolean"/>
+      <Term Name="category0" Type="Edm.String"/>
+      <Term Name="resource" Type="Edm.Boolean"/>
+      <Term Name="level" Type="Edm.Boolean"/>
+      <Term Name="level0" Type="Edm.String"/>
    </Schema>
 </edmx:DataServices>
 </edmx:Edmx>

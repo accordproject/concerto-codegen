@@ -33,6 +33,7 @@ const ModelManager = require('@accordproject/concerto-core').ModelManager;
 const RelationshipDeclaration = require('@accordproject/concerto-core').RelationshipDeclaration;
 const Decorator = require('@accordproject/concerto-core').Decorator;
 const FileWriter = require('@accordproject/concerto-util').FileWriter;
+const InMemoryWriter = require('@accordproject/concerto-util').InMemoryWriter;
 
 let sandbox = sinon.createSandbox();
 
@@ -213,6 +214,7 @@ describe('ODataVisitor', function () {
 
             let mockModelManager = sinon.createStubInstance(ModelManager);
             mockModelManager.isModelManager.returns(true);
+            mockModelManager.getModelFiles.returns([]);
 
             let mockClassDeclaration = sinon.createStubInstance(ClassDeclaration);
             mockClassDeclaration.isEnum.returns(false);
@@ -274,13 +276,14 @@ describe('ODataVisitor', function () {
             param.fileWriter.writeLine.getCall(14).args.should.deep.equal([0, '</edmx:Edmx>']);
             param.fileWriter.closeFile.calledOnce.should.be.ok;
 
-            acceptSpy.withArgs(oDataVisitor, param).calledThrice.should.be.ok;
+            acceptSpy.withArgs(oDataVisitor, sinon.match({ fileWriter: param.fileWriter })).calledThrice.should.be.ok;
         });
         it('should create an EntitySet for all non-abstract identifiables', () => {
             let acceptSpy = sinon.spy();
 
             let mockModelManager = sinon.createStubInstance(ModelManager);
             mockModelManager.isModelManager.returns(true);
+            mockModelManager.getModelFiles.returns([]);
 
             let mockClassDeclaration = sinon.createStubInstance(ClassDeclaration);
             mockClassDeclaration.isEnum.returns(false);
@@ -728,7 +731,9 @@ describe('ODataVisitor', function () {
         let param;
         beforeEach(() => {
             param = {
-                fileWriter: mockFileWriter
+                fileWriter: mockFileWriter,
+                decoratorNamespace: 'org.acme.decorators',
+                terms: new Map()
             };
         });
         it('should write an annotation line for a decorator', () => {
@@ -736,17 +741,92 @@ describe('ODataVisitor', function () {
             mockDecorator.getName.returns('MyDecorator');
             mockDecorator.getArguments.returns([]);
             oDataVisitor.visitDecorator(mockDecorator, param);
-            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([4, '<Annotation Term="MyDecorator" Bool="true"/>']);
+            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([4, '<Annotation Term="org.acme.decorators.MyDecorator" Bool="true"/>']);
         });
         it('should write an annotation line for a decorator with arguments', () => {
             const mockDecorator = sinon.createStubInstance(Decorator);
             mockDecorator.getName.returns('MyDecorator');
             mockDecorator.getArguments.returns(['one', 2, false]);
             oDataVisitor.visitDecorator(mockDecorator, param);
-            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([4, '<Annotation Term="MyDecorator" Bool="true"/>']);
-            param.fileWriter.writeLine.getCall(1).args.should.deep.equal([4, '<Annotation Term="MyDecorator0" String="one" />']);
-            param.fileWriter.writeLine.getCall(2).args.should.deep.equal([4, '<Annotation Term="MyDecorator1" Float="2" />']);
-            param.fileWriter.writeLine.getCall(3).args.should.deep.equal([4, '<Annotation Term="MyDecorator2" Bool="false" />']);
+            param.fileWriter.writeLine.getCall(0).args.should.deep.equal([4, '<Annotation Term="org.acme.decorators.MyDecorator" Bool="true"/>']);
+            param.fileWriter.writeLine.getCall(1).args.should.deep.equal([4, '<Annotation Term="org.acme.decorators.MyDecorator0" String="one" />']);
+            param.fileWriter.writeLine.getCall(2).args.should.deep.equal([4, '<Annotation Term="org.acme.decorators.MyDecorator1" Float="2" />']);
+            param.fileWriter.writeLine.getCall(3).args.should.deep.equal([4, '<Annotation Term="org.acme.decorators.MyDecorator2" Bool="false" />']);
+        });
+    });
+
+    describe('decorators and empty enums', () => {
+        /**
+         * Generates the CSDL for the org.acme namespace.
+         * @param {string} cto - the declarations of the namespace
+         * @returns {string} the CSDL
+         */
+        function generate(cto) {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace org.acme@1.0.0\n${cto}`, 'model.cto');
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(new ODataVisitor(), { fileWriter });
+            return fileWriter.getFilesInMemory().get('org.acme.csdl');
+        }
+
+        it('should use qualified term names, and define the terms', () => {
+            const csdl = generate(`@label("Order", 3, true)
+                concept Order { @hidden o String id }`);
+            csdl.should.include('<Annotation Term="org.acme.decorators.label" Bool="true"/>');
+            csdl.should.include('<Annotation Term="org.acme.decorators.label0" String="Order" />');
+            csdl.should.include('<Annotation Term="org.acme.decorators.hidden" Bool="true"/>');
+            csdl.should.include('<Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="org.acme.decorators">');
+            csdl.should.include('<Term Name="label" Type="Edm.Boolean"/>');
+            csdl.should.include('<Term Name="label0" Type="Edm.String"/>');
+            csdl.should.include('<Term Name="label1" Type="Edm.Double"/>');
+            csdl.should.include('<Term Name="label2" Type="Edm.Boolean"/>');
+            csdl.should.include('<Term Name="hidden" Type="Edm.Boolean"/>');
+        });
+
+        it('should define a term once, even if its arguments have different types', () => {
+            const csdl = generate(`concept Order {
+                @label("one") o String a
+                @label(2) o String b
+                @label("three") o String c
+            }`);
+            csdl.match(/<Term Name="label"/g).length.should.equal(1);
+            csdl.match(/<Term Name="label0"/g).length.should.equal(1);
+            csdl.should.include('<Term Name="label0" Type="Edm.PrimitiveType"/>');
+        });
+
+        it('should escape the arguments of a decorator', () => {
+            const csdl = generate(`@label("5\\" <b> & 'c'")
+                concept Order { o String id }`);
+            csdl.should.include('String="5&quot; &lt;b&gt; &amp; &apos;c&apos;"');
+        });
+
+        it('should not write a schema for the terms if there are no decorators', () => {
+            generate('concept Order { o String id }').should.not.include('org.acme.decorators');
+        });
+
+        it('should not use the name of an existing namespace for the terms', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel('namespace org.acme@1.0.0\n@label("x") concept Order {}');
+            modelManager.addCTOModel('namespace org.acme.decorators@1.0.0\n@label("y") concept label {}');
+            modelManager.addCTOModel('namespace org.acme.decorators_@1.0.0\nconcept Other {}');
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(new ODataVisitor(), { fileWriter });
+
+            const files = fileWriter.getFilesInMemory();
+            const schemas = [...files.values()].flatMap(csdl => [...csdl.matchAll(/<Schema .*Namespace="(.*)">/g)].map(match => match[1]));
+            schemas.filter(name => name.startsWith('org.acme')).should.have.members([
+                'org.acme', 'org.acme.decorators__',
+                'org.acme.decorators', 'org.acme.decorators.decorators',
+                'org.acme.decorators_',
+            ]);
+            files.get('org.acme.csdl').should.include('<Annotation Term="org.acme.decorators__.label0" String="x" />');
+        });
+
+        it('should write a member for an enum without values', () => {
+            const csdl = generate(`enum Level {}
+                enum Size { o SMALL }`);
+            csdl.match(/<Member Name="UNSPECIFIED"\/>/g).length.should.equal(1);
+            csdl.should.match(/<EnumType Name="Level">\s*<Member Name="UNSPECIFIED"\/>\s*<\/EnumType>/);
         });
     });
 
