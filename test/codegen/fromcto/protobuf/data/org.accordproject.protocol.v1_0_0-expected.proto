@@ -13,17 +13,17 @@ message Blob {
 }
 
 message Text {
-  Document templateMark = 1;
+  org.accordproject.commonmark.v0_5_0.Document templateMark = 1;
 }
 
 message TemplateModel {
-  optional Model model = 1;
+  optional concerto.metamodel.v0_4_0.Model model = 1;
   optional string sharedModel = 2;
   string typeName = 3;
 }
 
 message SharedModel {
-  Model model = 1;
+  concerto.metamodel.v0_4_0.Model model = 1;
   string modelId = 2;
 }
 

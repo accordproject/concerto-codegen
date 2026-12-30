@@ -5596,10 +5596,9 @@ package org.acme.hr.v1_0_0;
 
 import "google/protobuf/timestamp.proto";
 import "org.acme.hr.base.v1_0_0.proto";
-import "concerto.decorator.v1_0_0.proto";
 
 message pii {
-  Category category = 1;
+  org.acme.hr.base.v1_0_0._Subclasses_of_class_Category category = 1;
   bool isPii = 2;
 }
 
@@ -5610,10 +5609,10 @@ message Info {
 message Company {
   map<string, string> companyProperties = 1;
   map<string, Employee> employeeDirectory = 2;
-  map<string, Concept> employeeProfiles = 3;
+  map<string, concerto.v1_0_0.Concept> employeeProfiles = 3;
   map<string, string> employeeSocialSecurityNumbers = 4;
-  map<string, TShirtSizeType> employeeTShirtSizes = 5;
-  Address headquarters = 6;
+  map<string, org.acme.hr.base.v1_0_0.TShirtSizeType> employeeTShirtSizes = 5;
+  org.acme.hr.base.v1_0_0.Address headquarters = 6;
   string name = 7;
 }
 
@@ -5658,13 +5657,13 @@ message Employee {
   string employeeId = 5;
   string firstName = 6;
   double height = 7;
-  Address homeAddress = 8;
+  org.acme.hr.base.v1_0_0.Address homeAddress = 8;
   string lastName = 9;
   optional string manager = 10;
   optional string middleNames = 11;
   map<string, string> nextOfKin = 12;
   sint64 numDependents = 13;
-  Address officeAddress = 14;
+  org.acme.hr.base.v1_0_0.Address officeAddress = 14;
   bool retired = 15;
   sint64 salary = 16;
   string ssn = 17;
@@ -5683,7 +5682,7 @@ message Contractor {
   string email = 3;
   string firstName = 4;
   double height = 5;
-  Address homeAddress = 6;
+  org.acme.hr.base.v1_0_0.Address homeAddress = 6;
   string lastName = 7;
   optional string manager = 8;
   optional string middleNames = 9;
@@ -5699,13 +5698,13 @@ message Manager {
   string employeeId = 5;
   string firstName = 6;
   double height = 7;
-  Address homeAddress = 8;
+  org.acme.hr.base.v1_0_0.Address homeAddress = 8;
   string lastName = 9;
   optional string manager = 10;
   optional string middleNames = 11;
   map<string, string> nextOfKin = 12;
   sint64 numDependents = 13;
-  Address officeAddress = 14;
+  org.acme.hr.base.v1_0_0.Address officeAddress = 14;
   repeated string reports = 15;
   bool retired = 16;
   sint64 salary = 17;
@@ -5727,7 +5726,7 @@ message Onboarded {
 }
 
 message ChangeOfAddress {
-  Address newAddress = 1;
+  org.acme.hr.base.v1_0_0.Address newAddress = 1;
   string Person = 2;
 }
 

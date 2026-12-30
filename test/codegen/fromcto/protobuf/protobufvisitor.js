@@ -134,6 +134,111 @@ describe('ProtobufVisitor', function () {
                 namespace: 'org.accordproject.address@1.0.0'
             }]).should.deep.equal(['org.accordproject.address.v1_0_0.proto']);
         });
+
+        it('should not import the Concerto system namespaces, which are not generated', () => {
+            protobufVisitor.createImportLineStrings([
+                { namespace: 'concerto@1.0.0' },
+                { namespace: 'concerto.decorator@1.0.0' },
+                { namespace: 'org.accordproject.address@1.0.0' },
+            ]).should.deep.equal(['org.accordproject.address.v1_0_0.proto']);
+        });
+    });
+
+    describe('types from other namespaces', () => {
+        it('should qualify message, enum and map value types with the package of their namespace', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace org.example.base@1.0.0
+                concept Address { o String city }
+                enum Color { o RED o BLUE }
+                map Addresses { o String o Address }
+                abstract concept Shape {}
+                concept Circle extends Shape { o Double radius }`);
+            modelManager.addCTOModel(`namespace org.example.app@1.0.0
+                import org.example.base@1.0.0.{Address, Color, Addresses, Shape}
+                concept Local { o String name }
+                map Colors { o String o Color }
+                concept Order {
+                    o Address address
+                    o Color color
+                    o Shape shape
+                    o Local local
+                    o Addresses addresses
+                    o Colors colors
+                }`);
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(protobufVisitor, { fileWriter });
+            const proto = fileWriter.getFilesInMemory().get('org.example.app.v1_0_0.proto');
+
+            proto.should.contain('  org.example.base.v1_0_0.Address address = 1;');
+            proto.should.contain('  map<string, org.example.base.v1_0_0.Address> addresses = 2;');
+            proto.should.contain('  org.example.base.v1_0_0.Color color = 3;');
+            proto.should.contain('  map<string, org.example.base.v1_0_0.Color> colors = 4;');
+            proto.should.contain('  Local local = 5;');
+            proto.should.contain('  org.example.base.v1_0_0._Subclasses_of_class_Shape shape = 6;');
+        });
+
+        it('should qualify the types of properties inherited from another namespace', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace org.example.geo@1.0.0
+                concept Point { o Double x }
+                map Points { o String o Point }`);
+            modelManager.addCTOModel(`namespace org.example.ids@1.0.0
+                scalar Code extends String`);
+            modelManager.addCTOModel(`namespace org.example.base@1.0.0
+                import org.example.geo@1.0.0.{Point, Points}
+                import org.example.ids@1.0.0.{Code}
+                concept Address { o String city }
+                map Addresses { o String o Address }
+                concept Person {
+                    o Code code
+                    o Address home
+                    o Addresses others
+                    o Point location
+                    o Points visited
+                }`);
+            modelManager.addCTOModel(`namespace org.example.app@1.0.0
+                import org.example.base@1.0.0.{Person}
+                concept Badge { o String code }
+                concept Employee extends Person { o Badge badge }`);
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(protobufVisitor, { fileWriter });
+            const files = fileWriter.getFilesInMemory();
+            const proto = files.get('org.example.app.v1_0_0.proto');
+
+            proto.should.contain(`message Employee {
+  Badge badge = 1;
+  string code = 2;
+  org.example.base.v1_0_0.Address home = 3;
+  org.example.geo.v1_0_0.Point location = 4;
+  map<string, org.example.base.v1_0_0.Address> others = 5;
+  map<string, org.example.geo.v1_0_0.Point> visited = 6;
+}`);
+            // app doesn't import geo itself, but the inherited properties use its types.
+            proto.match(/import "org\.example\.geo\.v1_0_0\.proto";/g).should.have.length(1);
+            proto.match(/import "org\.example\.base\.v1_0_0\.proto";/g).should.have.length(1);
+            // Scalars are written as primitive types, so they need no import.
+            proto.should.not.contain('org.example.ids');
+            // In the namespace of the supertype itself the local types stay unqualified.
+            files.get('org.example.base.v1_0_0.proto').should.contain('  Address home = 2;');
+        });
+
+        it('should import the namespace of the values of a map from another namespace', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace org.example.geo@1.0.0
+                concept Point { o Double x }`);
+            modelManager.addCTOModel(`namespace org.example.base@1.0.0
+                import org.example.geo@1.0.0.{Point}
+                map Points { o String o Point }`);
+            modelManager.addCTOModel(`namespace org.example.app@1.0.0
+                import org.example.base@1.0.0.{Points}
+                concept Trip { o Points stops }`);
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(protobufVisitor, { fileWriter });
+            const proto = fileWriter.getFilesInMemory().get('org.example.app.v1_0_0.proto');
+
+            proto.should.contain('  map<string, org.example.geo.v1_0_0.Point> stops = 1;');
+            proto.should.contain('import "org.example.geo.v1_0_0.proto";');
+        });
     });
 
     describe('visitModelFile', () => {
