@@ -1135,4 +1135,32 @@ concept Foo {
 }`);
         }
     );
+    it('should generate Concerto for a property with allOf without infinite recursion', async () => {
+        const inferredConcertoJsonModel = JsonSchemaVisitor
+            .parse({
+                $schema: 'http://json-schema.org/draft-07/schema#',
+                type: 'object',
+                properties: {
+                    foo: {
+                        allOf: [
+                            { type: 'string' },
+                            { minLength: 1 }
+                        ]
+                    }
+                }
+            })
+            .accept(
+                jsonSchemaVisitor, jsonSchemaVisitorParameters
+            );
+
+        const inferredConcertoModel = Printer.toCTO(
+            inferredConcertoJsonModel.models[0]
+        );
+
+        inferredConcertoModel.should.equal(`namespace com.test@1.0.0
+
+concept Root {
+  o String foo optional
+}`);
+    });
 });
