@@ -168,4 +168,37 @@ concept Container {
             file.should.contain('map<org.test._Status_Type> _meta_data;');
         });
     });
+
+    describe('map field modifiers', () => {
+        it('should preserve optional and array modifiers on map fields', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace org.test@1.0.0
+scalar Label extends String
+map StringMap {
+    o String
+    o String
+}
+map LabelMap {
+    o String
+    o Label
+}
+concept Sample {
+    o StringMap requiredMap
+    o StringMap optionalMap optional
+    o LabelMap optionalScalarMap optional
+    o StringMap[] mapArray
+    o StringMap[] optionalMapArray optional
+}`);
+            const visitor = new AvroVisitor();
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(visitor, { fileWriter });
+            const file = fileWriter.getFilesInMemory().get('org.test@1.0.0.avdl');
+
+            file.should.match(/^\s+map<string> requiredMap;$/m);
+            file.should.match(/^\s+union \{ null, map<string> \} optionalMap;$/m);
+            file.should.match(/^\s+union \{ null, map<string> \} optionalScalarMap;$/m);
+            file.should.match(/^\s+array<map<string>> mapArray;$/m);
+            file.should.match(/^\s+union \{ null, array<map<string>> \} optionalMapArray;$/m);
+        });
+    });
 });
