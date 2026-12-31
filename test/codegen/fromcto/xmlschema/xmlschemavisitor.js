@@ -1202,6 +1202,39 @@ concept Person {
     });
 
     describe('toXsName and identifier escaping', () => {
+        it('should escape XML prefixes without changing namespace URIs or schema locations', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel('namespace xs@1.0.0 concept Base {}');
+            modelManager.addCTOModel(`namespace xmlfoo@1.0.0
+enum Color {
+    o RED
+}
+map Palette {
+    o String
+    o Color
+}`);
+            modelManager.addCTOModel(`namespace org.$test@1.0.0
+import xs@1.0.0.Base
+concept Child extends Base {
+    o Base item
+}`);
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(xmlSchemaVisitor, { fileWriter });
+            const file = fileWriter.getFilesInMemory().get('org.$test@1.0.0.xsd');
+            file.should.contain('xmlns:ns-org.-test="org.$test"');
+            file.should.contain('xmlns:ns-xs="xs"');
+            file.should.contain('<xs:import namespace="xs" schemaLocation="xs@1.0.0.xsd"/>');
+            file.should.contain('base="ns-xs:Base"');
+            file.should.contain('type="ns-xs:Base"');
+            file.should.contain('type="ns-org.-test:Child"');
+
+            const xmlFile = fileWriter.getFilesInMemory().get('xmlfoo@1.0.0.xsd');
+            xmlFile.should.contain('xmlns:ns-xmlfoo="xmlfoo"');
+            xmlFile.should.contain('<xs:element name="Color" type="ns-xmlfoo:Color"/>');
+            xmlFile.should.contain('<xs:element name="Palette" type="ns-xmlfoo:Palette"/>');
+            xmlFile.should.contain('type="ns-xmlfoo:PaletteEntryType"');
+        });
+
         it('should replace all dollar signs in a name with underscores', () => {
             xmlSchemaVisitor.toXsName('$foo').should.equal('_foo');
             xmlSchemaVisitor.toXsName('$$foo').should.equal('__foo');
