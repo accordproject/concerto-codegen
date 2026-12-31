@@ -517,11 +517,11 @@ protocol MyProtocol {
    record Company {
       string name;
       org.acme.hr.base.Address headquarters;
-      map<string> companyProperties;
-      map<org.acme.hr.Employee> employeeDirectory;
-      map<org.acme.hr.base.TShirtSizeType> employeeTShirtSizes;
-      map<concerto.Concept> employeeProfiles;
-      map<string> employeeSocialSecurityNumbers;
+      union { null, map<string> } companyProperties;
+      union { null, map<org.acme.hr.Employee> } employeeDirectory;
+      union { null, map<org.acme.hr.base.TShirtSizeType> } employeeTShirtSizes;
+      union { null, map<concerto.Concept> } employeeProfiles;
+      union { null, map<string> } employeeSocialSecurityNumbers;
    }
 
    enum Department {

@@ -165,4 +165,21 @@ describe('verification', function () {
             }`);
         await verifyAvroIdlCompiles(modelManager);
     });
+
+    const runMapModifiersTest = JAVA_SKIP_REASON ? it.skip : it;
+    runMapModifiersTest('generated Avro IDL with optional and array map fields compiles with avro-tools idl', async function () {
+        const modelManager = new ModelManager();
+        modelManager.addCTOModel(`namespace org.example.maps@1.0.0
+            map StringMap {
+                o String
+                o String
+            }
+            concept MapHolder {
+                o StringMap requiredMap
+                o StringMap optionalMap optional
+                o StringMap[] mapArray
+                o StringMap[] optionalMapArray optional
+            }`);
+        await verifyAvroIdlCompiles(modelManager);
+    });
 });
