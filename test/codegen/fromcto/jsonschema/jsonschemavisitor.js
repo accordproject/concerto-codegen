@@ -868,5 +868,136 @@ concept Account {
             expect(schema.required).to.not.include('balance');
             expect(schema.required).to.not.include('active');
         });
+
+        it('excludes scalar-typed fields with declaration or field defaults when defaultsAreOptional is true and preserves field-level default overrides', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`
+namespace test.scalar.defaults@1.0.0
+
+scalar Code extends String default="ABC"
+scalar Count extends Integer default=0
+scalar Flag extends Boolean default=false
+
+concept Order {
+  o Code code
+  o Count count
+  o Flag flag
+  o Code overriddenCode default="XYZ"
+  o Code[] codes
+}
+`);
+            const visitor = new JSONSchemaVisitor();
+            const schema = modelManager.accept(visitor, {
+                rootType: 'test.scalar.defaults@1.0.0.Order',
+                includeTypeTag: false,
+                defaultsAreOptional: true,
+            });
+
+            expect(schema.properties.code.default).to.equal('ABC');
+            expect(schema.properties.count.default).to.equal(0);
+            expect(schema.properties.flag.default).to.equal(false);
+            expect(schema.properties.overriddenCode.default).to.equal('XYZ');
+
+            // Defaulted non-array scalar properties are excluded from required
+            expect(schema.required).to.not.include('code');
+            expect(schema.required).to.not.include('count');
+            expect(schema.required).to.not.include('flag');
+            expect(schema.required).to.not.include('overriddenCode');
+            // Array of defaulted scalars has no array-level default, so stays required
+            expect(schema.required).to.include('codes');
+
+            const ajv = new Ajv();
+            const validate = ajv.compile(schema);
+            expect(validate({ codes: ['ABC'] })).to.equal(true);
+            expect(validate({})).to.equal(false);
+
+            // Backward compatibility: defaulted scalar fields stay required when defaultsAreOptional is omitted or false
+            [undefined, false].forEach((defaultsAreOptional) => {
+                const strictSchema = modelManager.accept(visitor, {
+                    rootType: 'test.scalar.defaults@1.0.0.Order',
+                    includeTypeTag: false,
+                    ...(defaultsAreOptional !== undefined ? { defaultsAreOptional } : {}),
+                });
+                expect(strictSchema.required).to.include('code');
+                expect(strictSchema.required).to.include('count');
+                expect(strictSchema.required).to.include('flag');
+                expect(strictSchema.required).to.include('overriddenCode');
+                expect(strictSchema.required).to.include('codes');
+            });
+        });
+
+        it('preserves falsy field-level overrides (0, false, "") over non-falsy scalar defaults', () => {
+            const modelManager = new ModelManager({ strict: true });
+            modelManager.fromAst({
+                $class: 'concerto.metamodel@1.0.0.Models',
+                models: [
+                    {
+                        $class: 'concerto.metamodel@1.0.0.Model',
+                        namespace: 'test.scalar.falsy@1.0.0',
+                        declarations: [
+                            {
+                                $class: 'concerto.metamodel@1.0.0.IntegerScalar',
+                                name: 'NonZero',
+                                defaultValue: 5,
+                            },
+                            {
+                                $class: 'concerto.metamodel@1.0.0.BooleanScalar',
+                                name: 'TrueFlag',
+                                defaultValue: true,
+                            },
+                            {
+                                $class: 'concerto.metamodel@1.0.0.StringScalar',
+                                name: 'NonEmpty',
+                                defaultValue: 'ABC',
+                            },
+                            {
+                                $class: 'concerto.metamodel@1.0.0.ConceptDeclaration',
+                                name: 'Record',
+                                properties: [
+                                    {
+                                        $class: 'concerto.metamodel@1.0.0.ObjectProperty',
+                                        name: 'count',
+                                        type: { $class: 'concerto.metamodel@1.0.0.TypeIdentifier', name: 'NonZero' },
+                                        defaultValue: 0,
+                                    },
+                                    {
+                                        $class: 'concerto.metamodel@1.0.0.ObjectProperty',
+                                        name: 'enabled',
+                                        type: { $class: 'concerto.metamodel@1.0.0.TypeIdentifier', name: 'TrueFlag' },
+                                        defaultValue: false,
+                                    },
+                                    {
+                                        $class: 'concerto.metamodel@1.0.0.ObjectProperty',
+                                        name: 'label',
+                                        type: { $class: 'concerto.metamodel@1.0.0.TypeIdentifier', name: 'NonEmpty' },
+                                        defaultValue: '',
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            });
+
+            const visitor = new JSONSchemaVisitor();
+            const optionalSchema = modelManager.accept(visitor, {
+                rootType: 'test.scalar.falsy@1.0.0.Record',
+                includeTypeTag: false,
+                defaultsAreOptional: true,
+            });
+            expect(optionalSchema.properties.count.default).to.equal(0);
+            expect(optionalSchema.properties.enabled.default).to.equal(false);
+            expect(optionalSchema.properties.label.default).to.equal('');
+            expect(optionalSchema.required).to.deep.equal([]);
+
+            [undefined, false].forEach((defaultsAreOptional) => {
+                const requiredSchema = modelManager.accept(visitor, {
+                    rootType: 'test.scalar.falsy@1.0.0.Record',
+                    includeTypeTag: false,
+                    ...(defaultsAreOptional !== undefined ? { defaultsAreOptional } : {}),
+                });
+                expect(requiredSchema.required).to.include.members(['count', 'enabled', 'label']);
+            });
+        });
     });
 });
