@@ -910,6 +910,94 @@ concept Order {
             const validate = ajv.compile(schema);
             expect(validate({ codes: ['ABC'] })).to.equal(true);
             expect(validate({})).to.equal(false);
+
+            // Backward compatibility: defaulted scalar fields stay required when defaultsAreOptional is omitted or false
+            [undefined, false].forEach((defaultsAreOptional) => {
+                const strictSchema = modelManager.accept(visitor, {
+                    rootType: 'test.scalar.defaults@1.0.0.Order',
+                    includeTypeTag: false,
+                    ...(defaultsAreOptional !== undefined ? { defaultsAreOptional } : {}),
+                });
+                expect(strictSchema.required).to.include('code');
+                expect(strictSchema.required).to.include('count');
+                expect(strictSchema.required).to.include('flag');
+                expect(strictSchema.required).to.include('overriddenCode');
+                expect(strictSchema.required).to.include('codes');
+            });
+        });
+
+        it('preserves falsy field-level overrides (0, false, "") over non-falsy scalar defaults', () => {
+            const modelManager = new ModelManager({ strict: true });
+            modelManager.fromAst({
+                $class: 'concerto.metamodel@1.0.0.Models',
+                models: [
+                    {
+                        $class: 'concerto.metamodel@1.0.0.Model',
+                        namespace: 'test.scalar.falsy@1.0.0',
+                        declarations: [
+                            {
+                                $class: 'concerto.metamodel@1.0.0.IntegerScalar',
+                                name: 'NonZero',
+                                defaultValue: 5,
+                            },
+                            {
+                                $class: 'concerto.metamodel@1.0.0.BooleanScalar',
+                                name: 'TrueFlag',
+                                defaultValue: true,
+                            },
+                            {
+                                $class: 'concerto.metamodel@1.0.0.StringScalar',
+                                name: 'NonEmpty',
+                                defaultValue: 'ABC',
+                            },
+                            {
+                                $class: 'concerto.metamodel@1.0.0.ConceptDeclaration',
+                                name: 'Record',
+                                properties: [
+                                    {
+                                        $class: 'concerto.metamodel@1.0.0.ObjectProperty',
+                                        name: 'count',
+                                        type: { $class: 'concerto.metamodel@1.0.0.TypeIdentifier', name: 'NonZero' },
+                                        defaultValue: 0,
+                                    },
+                                    {
+                                        $class: 'concerto.metamodel@1.0.0.ObjectProperty',
+                                        name: 'enabled',
+                                        type: { $class: 'concerto.metamodel@1.0.0.TypeIdentifier', name: 'TrueFlag' },
+                                        defaultValue: false,
+                                    },
+                                    {
+                                        $class: 'concerto.metamodel@1.0.0.ObjectProperty',
+                                        name: 'label',
+                                        type: { $class: 'concerto.metamodel@1.0.0.TypeIdentifier', name: 'NonEmpty' },
+                                        defaultValue: '',
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            });
+
+            const visitor = new JSONSchemaVisitor();
+            const optionalSchema = modelManager.accept(visitor, {
+                rootType: 'test.scalar.falsy@1.0.0.Record',
+                includeTypeTag: false,
+                defaultsAreOptional: true,
+            });
+            expect(optionalSchema.properties.count.default).to.equal(0);
+            expect(optionalSchema.properties.enabled.default).to.equal(false);
+            expect(optionalSchema.properties.label.default).to.equal('');
+            expect(optionalSchema.required).to.deep.equal([]);
+
+            [undefined, false].forEach((defaultsAreOptional) => {
+                const requiredSchema = modelManager.accept(visitor, {
+                    rootType: 'test.scalar.falsy@1.0.0.Record',
+                    includeTypeTag: false,
+                    ...(defaultsAreOptional !== undefined ? { defaultsAreOptional } : {}),
+                });
+                expect(requiredSchema.required).to.include.members(['count', 'enabled', 'label']);
+            });
         });
     });
 });
